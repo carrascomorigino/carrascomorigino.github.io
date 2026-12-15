@@ -59,10 +59,16 @@
           <rect class="ribbon" x="28" y="18" width="8" height="40" />
           <path class="ribbon" d="M32 18c-6-10-18-12-18-4 0 5 9 6 18 4zm0 0c6-10 18-12 18-4 0 5-9 6-18 4z" />
         </svg>
-        <h1 class="secret-title">Amigo secreto</h1>
+        <h1 class="secret-title">AMISTAD SECRETA</h1>
         <p id="secret-test" class="secret-test" hidden>PRUEBA · No es el sorteo real</p>
         <p id="secret-line" class="secret-line"></p>
         <p id="secret-name" class="secret-name secret-name--small"></p>
+        <div id="friend" class="friend-wishes" aria-labelledby="friend-title" hidden>
+          <h2 id="friend-title" class="wish-title">Deseos de tu amigo secreto</h2>
+          <ul id="friend-list" class="wish-list" hidden></ul>
+          <p id="friend-empty" class="wish-text"></p>
+        </div>
+        <p id="friend-hint" class="wish-text friend-hint" hidden>Para ver otra vez la lista de deseos de tu amigo secreto, toca "Ver otra vez".</p>
         <form id="secret-pin" class="secret-pin" novalidate hidden>
           <label for="secret-pin-input" class="secret-pin-label">PIN (6 letras y números)</label>
           <input
@@ -85,15 +91,9 @@
         <p id="secret-note" class="secret-note">Solo tú ves este nombre. No lo compartas.</p>
       </section>
 
-      <section id="friend" class="secret-card wish-card" aria-labelledby="friend-title" hidden>
-        <h2 id="friend-title" class="wish-title">Deseos de tu amigo secreto</h2>
-        <ul id="friend-list" class="wish-list" hidden></ul>
-        <p id="friend-empty" class="wish-text"></p>
-      </section>
-
       <section id="mine" class="secret-card wish-card" aria-labelledby="mine-title" hidden>
         <h2 id="mine-title" class="wish-title">Tu lista de deseos</h2>
-        <p class="wish-text">Describe en pocas palabras hasta 3 regalos que te gustaría recibir. Sin links, por favor.</p>
+        <p class="wish-text">Describe en pocas palabras hasta 3 regalos que te gustaría recibir. Sin links, por favor. Quien te regale comprará solo 1 de los 3 deseos. Esa persona puede ser distinta del amigo al que tú le regalas.</p>
         <form id="mine-form" class="wish-form" novalidate>
           <label for="wish-0" class="wish-label">Deseo 1</label>
           <input id="wish-0" class="wish-input" type="text" maxlength="80" autocomplete="off" aria-describedby="wish-0-left" />

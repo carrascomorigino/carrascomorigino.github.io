@@ -267,6 +267,8 @@
 }
 
 .wish-card[hidden],
+.friend-wishes[hidden],
+.friend-hint[hidden],
 .wish-list[hidden] {
   display: none;
 }
@@ -328,4 +330,14 @@
   font-size: 13px;
   line-height: 18px;
   color: var(--ink-muted);
+}
+
+/* Friend's wishes inside the name card */
+.friend-wishes {
+  margin: 0 0 var(--space-6);
+  text-align: left;
+}
+
+.friend-hint {
+  margin: 0 0 var(--space-4);
 }
