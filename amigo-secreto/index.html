@@ -1,386 +1,102 @@
-<!DOCTYPE html>
+<!doctype html>
+<!--
+  Amigo secreto: the draw app. Logic and screen: app.js. Look: app.css on top of shell/
+  (Mapagino demo shell v1, a copy of shell/ in the repo carrascomorigino.github.io).
+  The CSP allows only files from this site. The share link (#s=) and the names stay after "#",
+  so the server never gets them.
+-->
 <html lang="es">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Amigo secreto</title>
-<meta name="robots" content="noindex, nofollow">
-<!-- Copia de github.com/carrascomorigino/amigo-secreto (index.html y ver/). Demo oculta: sin tarjeta en la portada. Cambia allí y copia aquí. -->
-<meta name="claude:search" content="Sorteo de amigo secreto para el celular. Una sola persona escribe los nombres, marca quién no puede regalar a quién y sortea. Luego muestra un nombre a la vez con un botón para ocultar, así nadie ve los demás. Sin correos, sin cuentas. Parecido a Secret Santa o Drawnames.">
-<style>
-  :root{--bg:#f6f1ea;--card:#fff;--ink:#241f1a;--mut:#7a6f64;--red:#c0392b;--green:#2e7d5b;--line:#e4dccf}
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-  body{padding:max(16px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom));max-width:560px;margin:0 auto;font-size:17px}
-  h1{font-size:26px;margin:8px 0 4px}
-  p.sub{color:var(--mut);margin:0 0 16px;font-size:15px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
-  .row{display:flex;gap:8px}
-  input[type=text]{flex:1;min-width:0;font-size:18px;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
-  button{font:inherit;border:0;border-radius:12px;padding:13px 16px;background:var(--ink);color:#fff;font-weight:600;cursor:pointer}
-  button.sec{background:#efe7da;color:var(--ink)}
-  button.big{width:100%;padding:17px;font-size:19px;background:var(--red)}
-  button:disabled{opacity:.4}
-  .person{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
-  .person:first-child{border-top:0}
-  .person .name{flex:1;font-weight:600;min-width:0;overflow-wrap:anywhere}
-  .person .rules{font-size:13px;color:var(--mut);font-weight:400;display:block}
-  .person button{padding:9px 12px;font-size:14px}
-  .x{background:transparent!important;color:var(--mut)!important;padding:9px 10px!important;font-size:20px!important}
-  .msg{color:var(--red);font-size:15px;margin:10px 0 0}
-  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
-  .chip{padding:11px 15px;border-radius:999px;border:2px solid var(--line);background:#fff;color:var(--ink);font-weight:600}
-  .chip.on{background:var(--red);border-color:var(--red);color:#fff}
-  .sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;z-index:5}
-  .sheet .in{background:#fff;width:100%;max-width:560px;margin:0 auto;border-radius:20px 20px 0 0;padding:18px 16px max(20px,env(safe-area-inset-bottom));max-height:85vh;overflow:auto}
-  .reveal{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:var(--green);color:#fff}
-  .reveal.hid{background:var(--ink)}
-  .reveal .l{font-size:18px;opacity:.85}
-  .reveal .n{font-size:44px;font-weight:800;margin:14px 0 36px;overflow-wrap:anywhere}
-  .reveal button{background:#fff;color:var(--ink);font-size:20px;padding:18px 40px}
-  .seen{color:var(--green);font-size:14px;font-weight:600}
-  a.wa{background:#1a7f43;color:#fff;text-decoration:none;font-weight:700;padding:13px 18px;border-radius:12px}
-  .sends{display:flex;flex-direction:column;gap:8px;margin-top:8px}
-  .sends a.wa,.sends .wait{display:flex;align-items:center;justify-content:center;min-height:48px;text-align:center}
-  .sends .wait{border:2px dashed var(--line);border-radius:12px;color:var(--mut);font-weight:600;padding:11px 14px;font-size:15px}
-  .hint{font-size:14px;color:var(--mut);margin-top:8px}
-  .list button.pick{width:100%;text-align:left;display:flex;justify-content:space-between;background:#fff;color:var(--ink);border:1px solid var(--line);margin-bottom:8px;font-size:19px;padding:16px}
-</style>
-</head>
-<body>
-<div id="app"></div>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="robots" content="noindex, nofollow" />
+    <!-- Copia de github.com/carrascomorigino/amigo-secreto (index.html, app.js, app.css, shell/ y ver/). Cambia allí y copia aquí. -->
+    <meta name="theme-color" content="#f8f7db" />
+    <title>Amigo secreto · Mapagino</title>
+    <meta
+      name="description"
+      content="Sorteo de amigo secreto para el celular. Escribe los nombres, marca quién no puede regalar a quién y envía a cada persona su link por WhatsApp. Sin correos, sin cuentas."
+    />
+    <meta name="claude:search" content="Sorteo de amigo secreto para el celular. Una sola persona escribe los nombres, marca quién no puede regalar a quién y sortea. Luego muestra un nombre a la vez con un botón para ocultar, así nadie ve los demás. Sin correos, sin cuentas. Parecido a Secret Santa o Drawnames." />
+    <link rel="icon" type="image/png" href="ver/icon.png" />
+    <script src="shell/theme-init.js"></script>
+    <link rel="stylesheet" href="shell/shell.css" />
+    <link rel="stylesheet" href="app.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="skip-link" href="#contenido">Ir al contenido</a>
+      <div class="site-header-inner">
+        <div class="site-brand">
+          <a href="https://mapagino.com" aria-label="Mapagino, ir a mapagino.com">
+            <img
+              src="shell/logotipo.png"
+              data-xmas="shell/logotipo-navidad.png"
+              alt="Mapagino"
+              class="site-logo"
+              width="2301"
+              height="705"
+            />
+          </a>
+        </div>
+        <div class="header-actions">
+          <button
+            type="button"
+            class="theme-toggle"
+            aria-label="Cambiar tema (actual: sistema)"
+            data-label-system="Cambiar tema (actual: sistema)"
+            data-label-light="Cambiar tema (actual: claro)"
+            data-label-dark="Cambiar tema (actual: oscuro)"
+          >
+            <svg class="icon icon-system" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-6v2h3a1 1 0 1 1 0 2H7a1 1 0 1 1 0-2h3v-2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm0 2v11h16V5H4z" />
+            </svg>
+            <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12.1 22c-5.6 0-10.1-4.5-10.1-10.1 0-4.6 3-8.5 7.3-9.7.4-.1.8.1 1 .4.2.4.2.8-.1 1.1-.9 1.2-1.4 2.7-1.4 4.2 0 3.9 3.2 7.1 7.1 7.1 1.5 0 3-.5 4.2-1.4.3-.2.8-.3 1.1-.1.4.2.5.6.4 1-1.1 4.4-5 7.5-9.5 7.5z" />
+            </svg>
+            <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 17a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-13a1 1 0 0 1-1-1V1.5a1 1 0 1 1 2 0V3a1 1 0 0 1-1 1zm0 19.5a1 1 0 0 1-1-1V21a1 1 0 1 1 2 0v1.5a1 1 0 0 1-1 1zM4.2 5.6 3.1 4.5a1 1 0 0 1 1.4-1.4l1.1 1.1a1 1 0 0 1-1.4 1.4zm15.3 15.3-1.1-1.1a1 1 0 0 1 1.4-1.4l1.1 1.1a1 1 0 0 1-1.4 1.4zM3 13H1.5a1 1 0 1 1 0-2H3a1 1 0 1 1 0 2zm19.5 0H21a1 1 0 1 1 0-2h1.5a1 1 0 1 1 0 2zM4.5 20.9a1 1 0 0 1-.7-1.7l1.1-1.1a1 1 0 0 1 1.4 1.4l-1.1 1.1a1 1 0 0 1-.7.3zM18.4 6a1 1 0 0 1-.7-1.7l1.1-1.1a1 1 0 0 1 1.4 1.4l-1.1 1.1a1 1 0 0 1-.7.3z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
 
-<script>
-/* ---------- Sorteo (lógica) ---------- */
-// people: [{name, no:[indices que NO puede regalar]}]
-// Devuelve array 'res' donde res[i] = índice de a quién regala i, o null si es imposible.
-function draw(people){
-  var n=people.length;
-  var allowed=people.map(function(p,i){
-    var out=[];
-    for(var j=0;j<n;j++){ if(j!==i && p.no.indexOf(j)===-1) out.push(j); }
-    return out;
-  });
-  for(var i=0;i<n;i++) if(allowed[i].length===0) return null;
-  function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
-  var res=new Array(n).fill(-1), used=new Array(n).fill(false), steps=0;
-  function solve(){
-    if(++steps>200000) return false;
-    // elegir quien tiene menos opciones libres
-    var best=-1,bestOpts=null;
-    for(var i=0;i<n;i++){
-      if(res[i]!==-1) continue;
-      var opts=allowed[i].filter(function(j){return !used[j];});
-      if(opts.length===0) return false;
-      if(best===-1||opts.length<bestOpts.length){best=i;bestOpts=opts;}
-    }
-    if(best===-1) return true;
-    var order=shuffle(bestOpts);
-    for(var k=0;k<order.length;k++){
-      res[best]=order[k];used[order[k]]=true;
-      if(solve()) return true;
-      res[best]=-1;used[order[k]]=false;
-    }
-    return false;
-  }
-  return solve()?res:null;
-}
-/* ---------- fin lógica ---------- */
+    <main id="contenido" class="page app-page">
+      <div id="app">
+        <noscript><p class="note">Activa JavaScript para usar el sorteo.</p></noscript>
+      </div>
+    </main>
 
-var KEY='amigo-secreto-v1';
-function defaults(){
-  // Nombres de ejemplo (esta página es pública). Ana0 Beto1 Carla2 Diego3 Elena4 Félix5
-  var names=['Ana','Beto','Carla','Diego','Elena','Félix'];
-  var people=names.map(function(n){return {name:n,no:[]};});
-  [].forEach(function(p){people[p[0]].no.push(p[1]);people[p[1]].no.push(p[0]);});
-  return {people:people,result:null,seen:[],view:'setup'};
-}
-var state=defaults();
-function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
-function load(){try{var s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.people)state=s;}catch(e){}
-  // Las direcciones viejas de artifacts de Claude son privadas: usar la página de Mapagino.
-  if(state.base&&/claude\.(ai|site)|^https:\/\/(www\.)?mapagino\.com\/amigo-secreto/i.test(state.base)){state.base=null;save();}}
-function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
-var app=document.getElementById('app');
-var msg='';var showAll=false;
-// Página de links (proyecto Mapagino). Los nombres van después de "#", así el servidor no los recibe.
-var DEFAULT_BASE='https://demos.mapagino.com/amigo-secreto/ver/';
-// Teléfono válido: 8 a 15 dígitos (con código de país). Se ignoran +, espacios, guiones y paréntesis.
-function phoneDigits(s){return String(s||'').replace(/\D/g,'');}
-function phoneOk(s){var d=phoneDigits(s);return /^[\d\s()+.-]*$/.test(String(s||''))&&d.length>=8&&d.length<=15&&d[0]!=='0';}
-// Quiénes reciben mensaje en el próximo sorteo (null = no hace falta teléfono).
-function recipients(){
-  if(!state.secret)return null;
-  return state.people.filter(function(p){return !state.test||p.t;});
-}
-function missingPhones(){
-  var r=recipients();
-  return r?r.filter(function(p){return !phoneOk(p.phone);}).map(function(p){return p.name;}):[];
-}
+    <footer class="footer">
+      <div class="footer-container">
+        <div class="footer-group">
+          <h2 class="footer-title">Mapagino</h2>
+          <ul>
+            <li><a href="https://mapagino.com">Inicio de mapagino.com</a></li>
+            <li><a href="https://mapagino.com/services">Servicios</a></li>
+          </ul>
+        </div>
+        <div class="footer-group">
+          <h2 class="footer-title">Más demos</h2>
+          <ul>
+            <li><a href="https://demos.mapagino.com/">demos.mapagino.com</a></li>
+          </ul>
+        </div>
+        <div class="footer-group">
+          <h2 class="footer-title">Privacidad</h2>
+          <p>Los nombres y los teléfonos se guardan solo en este navegador.</p>
+        </div>
+      </div>
+      <p class="copyright">&copy; 2025–2026 Mapagino.</p>
+    </footer>
 
-function render(){
-  if(state.view==='draw') return renderDraw();
-  var h='<h1>🎁 Amigo secreto</h1><p class="sub">Escribe los nombres. Marca quién no puede regalar a quién. Luego sortea.</p>';
-  h+='<div class="card"><div class="row"><input id="nm" type="text" placeholder="Nombre" autocomplete="off" enterkeyhint="done"><button id="add">Agregar</button></div>';
-  h+='<div class="hint">Puedes pegar varios nombres separados por coma.</div></div>';
-  if(state.people.length){
-    h+='<div class="card">';
-    state.people.forEach(function(p,i){
-      var r=p.no.map(function(j){return state.people[j].name;}).join(', ');
-      var needPh=state.secret&&(!state.test||p.t);
-      var ph=needPh?(phoneOk(p.phone)?'<span class="rules">📱 '+esc(p.phone)+'</span>':'<span class="rules" style="color:var(--red)">Falta el teléfono</span>'):'';
-      h+='<div class="person"><div class="name">'+esc(p.name)+'<span class="rules">'+(r?'No puede regalar a: '+esc(r):'Sin restricciones')+'</span>'+ph+'</div>'
-        +(state.secret&&state.test?'<label style="display:flex;align-items:center;gap:4px;font-size:14px"><input type="checkbox" data-t="'+i+'" style="width:20px;height:20px"'+(p.t?' checked':'')+'>Prueba</label>':'')
-        +'<button class="sec" data-r="'+i+'">Reglas</button><button class="x" data-d="'+i+'" aria-label="Quitar">✕</button></div>';
-    });
-    h+='</div>';
-  }
-  h+='<div class="card"><label style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" id="sec" style="width:22px;height:22px;margin-top:2px"'+(state.secret?' checked':'')+'><span><b>Modo secreto</b><br><span class="hint">Envía un link por WhatsApp a cada persona. El organizador no ve el sorteo.</span></span></label>';
-  if(state.secret){
-    h+='<div class="hint">Dirección de la página de links</div><input id="base" type="text" inputmode="url" style="width:100%;margin-top:4px" placeholder="'+DEFAULT_BASE+'" value="'+esc(state.base==null?DEFAULT_BASE:state.base)+'">';
-    h+='<div class="hint">La persona abre el link en esta página. Toca "Reglas" para poner el WhatsApp de cada uno. Es obligatorio.</div>';
-    h+='<label style="display:flex;gap:10px;align-items:flex-start;margin-top:12px"><input type="checkbox" id="tst" style="width:22px;height:22px;margin-top:2px"'+(state.test?' checked':'')+'><span><b>🧪 Modo prueba</b><br><span class="hint">Solo las personas marcadas con "Prueba" reciben el mensaje. Es un sorteo aparte, no el real.</span></span></label>';
-  }
-  h+='</div>';
-  var miss=missingPhones(),noCrypto=state.secret&&!cryptoOk();
-  h+='<button class="big" id="go"'+(state.people.length<3||miss.length||noCrypto?' disabled':'')+'>Sortear</button>';
-  if(noCrypto) h+='<div class="msg" role="alert">Este navegador no puede proteger los links con PIN. Abre la app con Chrome, Safari o Firefox actualizado.</div>';
-  if(miss.length) h+='<div class="msg" id="missph" role="alert">No se puede sortear todavía. Falta un WhatsApp válido (con código de país) de: '+esc(miss.join(', '))+'. Toca "Reglas" en cada nombre.</div>';
-  h+='<button class="sec" id="reset" style="width:100%;margin-top:10px">↺ Reiniciar con los participantes por defecto</button>';
-  if(msg) h+='<div class="msg">'+esc(msg)+'</div>';
-  if(state.people.length<3) h+='<div class="hint">Agrega al menos 3 personas.</div>';
-  app.innerHTML=h;
-  var nm=document.getElementById('nm');
-  function add(){
-    var parts=nm.value.split(',').map(function(s){return s.trim();}).filter(Boolean);
-    parts.forEach(function(s){
-      if(!state.people.some(function(p){return p.name.toLowerCase()===s.toLowerCase();})) state.people.push({name:s,no:[]});
-    });
-    msg='';save();render();var e=document.getElementById('nm');if(e)e.focus();
-  }
-  document.getElementById('add').onclick=add;
-  nm.onkeydown=function(e){if(e.key==='Enter')add();};
-  [].forEach.call(app.querySelectorAll('[data-d]'),function(b){b.onclick=function(){removePerson(+b.dataset.d);};});
-  [].forEach.call(app.querySelectorAll('[data-r]'),function(b){b.onclick=function(){openRules(+b.dataset.r);};});
-  document.getElementById('go').onclick=doDraw;
-  document.getElementById('sec').onchange=function(){state.secret=this.checked;save();render();};
-  var tst=document.getElementById('tst');
-  if(tst)tst.onchange=function(){state.test=this.checked;save();render();};
-  [].forEach.call(app.querySelectorAll('[data-t]'),function(c){c.onchange=function(){state.people[+c.dataset.t].t=c.checked;save();render();};});
-  var bs=document.getElementById('base');
-  if(bs)bs.oninput=function(){state.base=bs.value;save();};
-  document.getElementById('reset').onclick=function(){
-    if(!confirm('¿Volver a los participantes y reglas por defecto?'))return;
-    state=defaults();msg='';showAll=false;save();render();
-  };
-}
-function removePerson(i){
-  if(!confirm('¿Quitar a '+state.people[i].name+'?'))return;
-  state.people.splice(i,1);
-  state.people.forEach(function(p){p.no=p.no.filter(function(j){return j!==i;}).map(function(j){return j>i?j-1:j;});});
-  save();render();
-}
-function openRules(i){
-  var p=state.people[i];
-  var d=document.createElement('div');d.className='sheet';
-  function body(){
-    var h='<div class="in"><b>'+esc(p.name)+'</b> no puede regalar a:<div class="chips">';
-    var phoneBox='<div class="hint" style="margin-top:0">WhatsApp de '+esc(p.name)+' ('+(state.secret?'obligatorio en modo secreto':'opcional')+', con código de país)</div><input id="ph" type="text" inputmode="tel" style="width:100%;margin-bottom:12px" placeholder="Ej: 595981123456" value="'+esc(p.phone||'')+'">';
-    state.people.forEach(function(q,j){
-      if(j===i)return;
-      h+='<button class="chip'+(p.no.indexOf(j)>-1?' on':'')+'" data-j="'+j+'">'+esc(q.name)+'</button>';
-    });
-    h+='</div>'+phoneBox+'<button class="big" style="background:var(--ink)" id="ok">Listo</button></div>';
-    d.innerHTML=h;
-    d.querySelector('#ph').oninput=function(){p.phone=this.value;};
-    [].forEach.call(d.querySelectorAll('[data-j]'),function(b){b.onclick=function(){
-      var j=+b.dataset.j,k=p.no.indexOf(j);
-      if(k>-1)p.no.splice(k,1);else p.no.push(j);
-      body();
-    };});
-    d.querySelector('#ok').onclick=function(){document.body.removeChild(d);save();render();};
-  }
-  body();document.body.appendChild(d);
-}
-function doDraw(){
-  var test=!!(state.secret&&state.test),idx=[];
-  state.people.forEach(function(p,i){if(!test||p.t)idx.push(i);});
-  if(test&&idx.length<2){msg='Modo prueba: marca al menos 2 personas con "Prueba".';state.view='setup';render();return;}
-  if(missingPhones().length){msg='';state.view='setup';render();return;}
-  var long=state.people.filter(function(p){return p.name.length>MAX_NAME;}).map(function(p){return p.name.slice(0,20)+'…';});
-  if(long.length){msg='Nombre muy largo (máximo '+MAX_NAME+' letras): '+long.join(', ');state.view='setup';render();return;}
-  if(state.secret&&!cryptoOk()){msg='';state.view='setup';render();return;}
-  var sub=idx.map(function(i){var p=state.people[i];return {name:p.name,phone:p.phone,src:i,no:p.no.map(function(j){return idx.indexOf(j);}).filter(function(j){return j>-1;})};});
-  var res=draw(sub);
-  if(!res){msg='No se puede sortear con esas reglas. Quita alguna regla e intenta otra vez.';state.view='setup';render();return;}
-  state.drawPeople=sub;state.testRun=test;
-  state.result=res;state.seen=[];state.sent=[];state.sentPin=[];state.links=null;state.view='draw';showAll=false;msg='';save();
-  if(state.secret)makeLinks();
-  render();
-}
-function renderSecret(){
-  var ok=!!linkBase(),sent=state.sent||[];
-  var dp=state.drawPeople||state.people;
-  var ready=!!(state.links&&state.links.length===dp.length);
-  var h='<h1>'+(state.testRun?'🧪 Prueba':'🔒 Sorteo secreto')+'</h1><p class="sub">Cada persona recibe 1 mensaje por WhatsApp con su link. El link ya trae el PIN y se abre solo. Tú no ves a quién le toca.</p>';
-  if(state.testRun)h+='<div class="card" style="background:#fff3cd;border-color:#f0d98a">🧪 <b>Modo prueba.</b> Solo las personas marcadas reciben el mensaje. Este no es el sorteo real.</div>';
-  if(!ok)h+='<div class="msg" role="alert">La dirección de la página de links no es válida (debe empezar con https://). Vuelve atrás y corrígela en "Modo secreto", o bórrala para usar la de demos.mapagino.com.</div>';
-  // Un sorteo guardado sin links (versión anterior, o se cerró la app mientras los preparaba):
-  // se hacen los links con el MISMO sorteo, así nadie recibe dos resultados distintos.
-  if(!ready&&!linking&&!linkErr&&state.result&&state.drawPeople)makeLinks();
-  if(!ready&&linking)h+='<div class="card" role="status">⏳ Preparando los links con PIN… Espera unos segundos.</div>';
-  else if(!ready)h+='<div class="msg" role="alert">'+esc(linkErr||'No hay links. Toca "Sortear de nuevo".')+'</div>';
-  h+='<div class="list">';
-  dp.forEach(function(p,i){
-    var s=sent.indexOf(i)>-1,pok=phoneOk(p.phone),can=ok&&pok&&ready;
-    h+='<div class="card"><div style="font-weight:600;overflow-wrap:anywhere">'+esc(p.name)
-      +(pok?'<span class="rules" style="display:block;font-size:13px;color:var(--mut);font-weight:400">📱 '+esc(p.phone)+'</span>':'<span class="rules" style="display:block;font-size:13px;color:var(--red);font-weight:400">Falta un número válido</span>')
-      +(s?'<span class="seen">✓ link enviado</span>':'')+'</div>'
-      +(can?'<div class="sends"><a class="wa" href="'+esc(waUrl(i))+'" target="_blank" rel="noopener" data-s="'+i+'">'+(s?'Reenviar link':'Enviar link')+'</a></div>':'')
-      +'<button class="sec" data-e="'+i+'" style="margin-top:8px;min-height:48px;padding:12px 14px;font-size:15px">✎ Cambiar número</button></div>';
-  });
-  h+='</div>';
-  h+='<div class="hint">¿Número equivocado? Toca "Cambiar número" y reenvía el link. El link sigue igual.</div>';
-  h+='<div class="row" style="margin-top:12px"><button class="sec" id="back" style="flex:1">Volver atrás</button><button class="sec" id="again" style="flex:1">Sortear de nuevo</button></div>';
-  app.innerHTML=h;
-  // Después de volver de WhatsApp, el foco queda en el siguiente paso de la misma persona.
-  function mark(list,i){
-    if(!state[list])state[list]=[];if(state[list].indexOf(i)===-1)state[list].push(i);save();
-    setTimeout(function(){render();var f=app.querySelector('[data-e="'+i+'"]')||app.querySelector('[data-s="'+i+'"]');if(f)f.focus();},500);
-  }
-  [].forEach.call(app.querySelectorAll('[data-s]'),function(a){a.onclick=function(){mark('sent',+a.dataset.s);};});
-  [].forEach.call(app.querySelectorAll('[data-e]'),function(b){b.onclick=function(){editPhone(+b.dataset.e);};});
-  document.getElementById('back').onclick=function(){if(confirm('Se pierde el sorteo actual. ¿Seguir?')){linkRun++;linking=false;state.view='setup';state.result=null;state.links=null;save();render();}};
-  document.getElementById('again').onclick=function(){if(confirm('Se pierde el sorteo actual. ¿Sortear de nuevo?'))doDraw();};
-}
-// Cambiar el teléfono de una persona después del sorteo. El link de WhatsApp se arma otra vez al dibujar.
-function editPhone(i){
-  var p=state.drawPeople[i];
-  var d=document.createElement('div');d.className='sheet';
-  d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Cambiar número de '+p.name);
-  d.innerHTML='<div class="in"><label for="eph" class="hint" style="display:block;margin-top:0">WhatsApp de <b>'+esc(p.name)+'</b> (con código de país)</label>'
-    +'<input id="eph" type="text" inputmode="tel" style="width:100%;margin:6px 0 4px" placeholder="Ej: 595981123456" value="'+esc(p.phone||'')+'">'
-    +'<div class="msg" id="eerr" role="alert" style="min-height:20px;margin:0 0 8px"></div>'
-    +'<div class="row"><button class="sec" id="ecancel" style="flex:1">Cancelar</button><button id="eok" style="flex:1">Guardar</button></div></div>';
-  document.body.appendChild(d);
-  var inp=d.querySelector('#eph');inp.focus();
-  function close(){document.body.removeChild(d);var b=app.querySelector('[data-e="'+i+'"]');if(b)b.focus();}
-  d.querySelector('#ecancel').onclick=close;
-  d.onkeydown=function(e){if(e.key==='Escape')close();else if(e.key==='Enter'&&e.target===inp)d.querySelector('#eok').click();};
-  d.querySelector('#eok').onclick=function(){
-    var v=inp.value.trim();
-    if(!phoneOk(v)){d.querySelector('#eerr').textContent='Escribe 8 a 15 dígitos, con código de país.';return;}
-    var changed=phoneDigits(v)!==phoneDigits(p.phone);
-    p.phone=v;
-    var src=typeof p.src==='number'?state.people[p.src]:null;
-    if(!src||src.name!==p.name)src=state.people.filter(function(q){return q.name===p.name;})[0];
-    if(src)src.phone=v;
-    if(changed)['sent','sentPin'].forEach(function(l){var k=state[l]?state[l].indexOf(i):-1;if(k>-1)state[l].splice(k,1);});
-    save();render();close();
-  };
-}
-function renderDraw(){
-  if(state.secret)return renderSecret();
-  var h='<h1>🎁 Sorteo listo</h1><p class="sub">Pasa el celular. Cada persona toca su nombre, mira, y toca "Ocultar".</p><div class="list">';
-  state.people.forEach(function(p,i){
-    var s=state.seen.indexOf(i)>-1;
-    h+='<button class="pick" data-i="'+i+'"><span>'+esc(p.name)+'</span><span class="seen">'+(s?'✓ ya vio':'')+'</span></button>';
-  });
-  h+='</div>';
-  h+='<button class="sec" id="org" style="width:100%;margin-top:4px">'+(showAll?'🙈 Ocultar sorteo completo':'👁 Ver sorteo completo (organizador)')+'</button>';
-  if(showAll){
-    h+='<div class="card" style="margin-top:10px">';
-    state.people.forEach(function(p,i){
-      h+='<div class="person"><div class="name">'+esc(p.name)+' → '+esc(state.people[state.result[i]].name)+'</div></div>';
-    });
-    h+='</div>';
-  }
-  h+='<div class="row" style="margin-top:12px"><button class="sec" id="back" style="flex:1">Volver a las reglas</button><button class="sec" id="again" style="flex:1">Sortear de nuevo</button></div>';
-  app.innerHTML=h;
-  [].forEach.call(app.querySelectorAll('[data-i]'),function(b){b.onclick=function(){show(+b.dataset.i);};});
-  document.getElementById('org').onclick=function(){showAll=!showAll;render();};
-  document.getElementById('back').onclick=function(){if(confirm('Se pierde el sorteo actual. ¿Seguir?')){state.view='setup';state.result=null;save();render();}};
-  document.getElementById('again').onclick=function(){if(confirm('Se pierde el sorteo actual. ¿Sortear de nuevo?'))doDraw();};
-}
-function show(i){
-  var d=document.createElement('div');d.className='reveal hid';
-  d.innerHTML='<div class="l">¿Eres <b>'+esc(state.people[i].name)+'</b>?</div><div class="n">Toca para ver</div><button id="see">Ver</button>';
-  document.body.appendChild(d);
-  d.querySelector('#see').onclick=function(){
-    d.className='reveal';
-    d.innerHTML='<div class="l">'+esc(state.people[i].name)+', le regalas a:</div><div class="n">'+esc(state.people[state.result[i]].name)+'</div><button id="hide">Ocultar</button>';
-    d.querySelector('#hide').onclick=function(){
-      if(state.seen.indexOf(i)===-1)state.seen.push(i);
-      document.body.removeChild(d);save();render();
-    };
-  };
-}
-/* ---------- Link secreto con PIN ---------- */
-// El link se abre en la página ver/ de este mismo repo (ver/index.html + ver/ver.js), publicada en demos.mapagino.com.
-// Formato (debe ser igual a decryptSecret() en ver/ver.js; si cambias uno, cambia el otro):
-//   '#p=' + base64url([versión 1][salt 16 bytes][iv 12 bytes][AES-GCM(texto) + tag 16 bytes]) + '&k=' + PIN
-//   (el PIN va dentro del mismo link: la página lo lee y abre sola; links viejos sin '&k=' piden el PIN)
-//   clave = PBKDF2-SHA256(PIN, salt, 600000 vueltas) -> AES-GCM 256; additionalData = [versión]
-//   texto = "da\nrecibe" o "da\nrecibe\n1" (1 = sorteo de prueba), sin relleno (versión 2: link corto).
-//   La versión 1 (links ya enviados) rellenaba con bytes 0 hasta 128 bytes; ver/ver.js aún la abre.
-// El PIN va dentro del link, así que quien tiene el link abre el secreto. Solo lo ven la
-// persona que envía y la que recibe. No protege contra quien lee ese chat, ni contra quien
-// usa este navegador: aquí se guardan el sorteo, los links y los PIN.
-// Los links viejos '#v=' (XOR, sin PIN) los sigue abriendo la página ver/; esta app ya no los hace.
-var PIN_ABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789',PIN_LEN=6,LINK_VER=2,LINK_ROUNDS=600000;
-function cryptoOk(){return !!(window.isSecureContext&&window.crypto&&crypto.subtle&&crypto.getRandomValues&&window.TextEncoder);}
-function b64u(a){var s='';for(var i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
-// PIN de 6 caracteres sin letras que se confunden (0 O 1 I L). Sin sesgo: se descartan los bytes >= 248.
-function makePin(){
-  var out='',b=new Uint8Array(16);
-  while(out.length<PIN_LEN){crypto.getRandomValues(b);for(var i=0;i<b.length&&out.length<PIN_LEN;i++)if(b[i]<248)out+=PIN_ABC[b[i]%PIN_ABC.length];}
-  return out;
-}
-var MAX_NAME=60;
-function encPin(text,pin){
-  var te=new TextEncoder(),salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),ver=new Uint8Array([LINK_VER]);
-  return crypto.subtle.importKey('raw',te.encode(pin),'PBKDF2',false,['deriveKey']).then(function(base){
-    return crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:LINK_ROUNDS,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt']);
-  }).then(function(key){
-    return crypto.subtle.encrypt({name:'AES-GCM',iv:iv,additionalData:ver},key,te.encode(text));
-  }).then(function(ct){
-    var c=new Uint8Array(ct),o=new Uint8Array(29+c.length);
-    o[0]=LINK_VER;o.set(salt,1);o.set(iv,17);o.set(c,29);
-    return b64u(o);
-  });
-}
-// Hace el PIN y el link de cada persona una sola vez, al sortear. Reenviar usa los mismos.
-var linkRun=0,linking=false,linkErr='';
-function makeLinks(){
-  var run=++linkRun,dp=state.drawPeople,res=state.result,test=state.testRun;
-  linking=true;linkErr='';
-  Promise.all(dp.map(function(p,i){
-    var pin=makePin();
-    return encPin(p.name+'\n'+dp[res[i]].name+(test?'\n1':''),pin).then(function(t){return {pin:pin,token:t};});
-  })).then(function(links){
-    if(run!==linkRun)return;
-    linking=false;state.links=links;save();render();
-  },function(){
-    if(run!==linkRun)return;
-    linking=false;linkErr='No se pudieron preparar los links. Toca "Sortear de nuevo".';render();
-  });
-}
-function linkBase(){
-  var b=(state.base==null?DEFAULT_BASE:state.base).trim().split('#')[0];
-  if(!b)return DEFAULT_BASE; // campo vacío = página ver/ de demos.mapagino.com
-  // Solo https (un http falso podría robar el PIN). http solo en esta computadora, para probar.
-  return /^(https:\/\/|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/)[^\s]*$/i.test(b)?b:'';
-}
-function waTo(p,text){return 'https://wa.me/'+(p.phone||'').replace(/\D/g,'')+'?text='+encodeURIComponent(text);}
-// Un solo mensaje: el link trae el PIN y la página lo usa sola.
-function waUrl(i){
-  var p=state.drawPeople[i],link=linkBase()+'#p='+state.links[i].token+'&k='+state.links[i].pin;
-  return waTo(p,(state.testRun?'🧪 PRUEBA del amigo secreto (no es el sorteo real)':'🎁 Amigo secreto')+'\nHola '+p.name+', abre este link para ver a quién le regalas:\n'+link);
-}
-/* ---------- fin link secreto ---------- */
-// Un link que apunta a esta app se abre en la página ver/.
-if(/^#[vp]=[A-Za-z0-9_&=-]+$/.test(location.hash||''))location.replace(DEFAULT_BASE+location.hash);
-else{load();render();}
-</script>
-</body>
+    <script src="shell/theme.js" defer></script>
+    <script src="app.js"></script>
+  </body>
 </html>
