@@ -1,0 +1,339 @@
+// /amigo-secreto/ver/#p=<token>&k=<PIN> and /amigo-secreto/ver/#v=<token> (old, no PIN):
+// the secret-friend link sent by WhatsApp from the "Amigo secreto" draw app
+// (repo amigo-secreto, index.html). The token is after "#", so the server never
+// gets it. This page has no analytics and no links, and its CSP blocks every
+// network request (connect-src 'none'), so the names stay on the phone.
+// (WhatsApp does get the link and the PIN: they are in the wa.me messages.)
+//
+// #p= format (must match encPin() in ../index.html):
+//   base64url([version 1][salt 16][iv 12][AES-GCM ciphertext + 16-byte tag])
+//   key = PBKDF2-SHA256(PIN, salt, PIN_ROUNDS[version]) -> AES-GCM 256,
+//   additionalData = [version]. The plaintext is padded with 0 bytes to a multiple of
+//   PIN_BLOCK, so the link length does not tell the name length.
+//   The app puts the PIN in the link ("&k=<PIN>"), so the page opens it by itself. Links
+//   with no "&k=" (older ones) ask for the PIN. Whoever has the whole link can read it;
+//   without the PIN part, an offline guess of all 31^6 PINs costs hours of a strong GPU.
+//
+// #v= format (old links, still opened without a PIN; the app no longer makes them):
+//   base64url of [k, b0^k, b1^((k+7)&255), b2^((k+14)&255), ...]. It only hides
+//   the names from a quick look; it is not encryption.
+//
+// Both carry the UTF-8 text "giver\nreceiver" or "giver\nreceiver\n1" (1 = test draw).
+
+const MAX_TOKEN = 1000;
+const MAX_NAME = 60;
+// Control and bidi-override characters: a crafted link must not reorder or hide text.
+const UNSAFE_CHARS = /[\u0000-\u001f\u007f-\u009f‎‏‪-‮⁦-⁩]/g;
+// Iterations per #p= version. A new version can raise them without breaking old links.
+const PIN_ROUNDS = { 1: 600000 };
+const PIN_HEADER = 1 + 16 + 12;
+const PIN_TAG = 16;
+const PIN_BLOCK = 128;
+// Same alphabet as makePin() in the app: no 0, O, 1, I, L.
+const PIN_RE = /^[A-HJKMNP-Z2-9]{6}$/;
+
+function tokenBytes(token) {
+  const base64 = token.replace(/-/g, "+").replace(/_/g, "/");
+  const padded = base64 + "===".slice((base64.length + 3) % 4);
+  const binary =
+    typeof atob === "function"
+      ? atob(padded)
+      : Buffer.from(padded, "base64").toString("binary");
+  return Uint8Array.from(binary, (c) => c.charCodeAt(0));
+}
+
+function validToken(token) {
+  return (
+    typeof token === "string" &&
+    token.length > 0 &&
+    token.length <= MAX_TOKEN &&
+    /^[A-Za-z0-9_-]+$/.test(token)
+  );
+}
+
+// Pure: {giver, receiver, test} for the decoded bytes, or null. Shared by #v= and #p=.
+function parsePayload(bytes) {
+  let parts;
+  try {
+    parts = new TextDecoder("utf-8", { fatal: true }).decode(bytes).split("\n");
+  } catch (e) {
+    return null;
+  }
+  if (!(parts.length === 2 || (parts.length === 3 && parts[2] === "1"))) return null;
+  const giver = parts[0].replace(UNSAFE_CHARS, "").trim();
+  const receiver = parts[1].replace(UNSAFE_CHARS, "").trim();
+  if (!giver || !receiver || giver.length > MAX_NAME || receiver.length > MAX_NAME) return null;
+  return { giver, receiver, test: parts.length === 3 };
+}
+
+// Pure: {giver, receiver, test} for an old #v= token, or null when it is not valid.
+// Tested in tests/amigo_secreto.test.js.
+function decodeSecret(token) {
+  if (!validToken(token)) return null;
+  try {
+    const a = tokenBytes(token);
+    if (a.length < 4) return null;
+    const k = a[0];
+    const u = new Uint8Array(a.length - 1);
+    for (let i = 0; i < u.length; i++) u[i] = a[i + 1] ^ ((k + i * 7) & 255);
+    return parsePayload(u);
+  } catch (e) {
+    return null;
+  }
+}
+
+// Pure: the token of an old "#v=..." hash, or "".
+function tokenFromHash(hash) {
+  const m = /^#v=([A-Za-z0-9_-]+)$/.exec(hash || "");
+  return m ? m[1] : "";
+}
+
+// Pure: the token of a PIN "#p=..." hash, or "". The hash can also carry the PIN:
+// "#p=<token>&k=<PIN>" (the app puts the PIN in the link; older links have no "&k=").
+function pinTokenFromHash(hash) {
+  const m = /^#p=([A-Za-z0-9_-]+)(?:&k=[A-Za-z0-9]{6})?$/.exec(hash || "");
+  return m ? m[1] : "";
+}
+
+// Pure: the PIN inside a "#p=<token>&k=<PIN>" hash, or "" (no PIN, or not a possible PIN).
+function pinFromHash(hash) {
+  const m = /^#p=[A-Za-z0-9_-]+&k=([A-Za-z0-9]{6})$/.exec(hash || "");
+  return m ? normalizePin(m[1]) : "";
+}
+
+// Pure: what the person typed -> the PIN, or "" when it cannot be one.
+// Accepts lower case, spaces and dashes ("k7m 4qp", "K7M-4QP"), and the whole
+// pasted WhatsApp message ("... PIN de tu amigo secreto: K7M4QP ...").
+function normalizePin(text) {
+  const raw = String(text || "");
+  const pin = raw.toUpperCase().replace(/[\s-]/g, "");
+  if (PIN_RE.test(pin)) return pin;
+  const m = /PIN[^:\n]*:\s*([A-Za-z0-9]{6})(?![A-Za-z0-9])/i.exec(raw);
+  const pasted = m ? m[1].toUpperCase() : "";
+  return PIN_RE.test(pasted) ? pasted : "";
+}
+
+// Pure: true when a #p= token has a known version and a possible length.
+function pinTokenOk(token) {
+  if (!validToken(token)) return false;
+  let a;
+  try {
+    a = tokenBytes(token);
+  } catch (e) {
+    return false;
+  }
+  const body = a.length - PIN_HEADER - PIN_TAG;
+  return Boolean(PIN_ROUNDS[a[0]]) && body > 0 && body % PIN_BLOCK === 0;
+}
+
+// {ok: true, secret} or {ok: false, error: "link" | "pin"}.
+// "pin": AES-GCM refused the key. GCM cannot tell a wrong PIN from a changed link.
+async function decryptSecret(token, pinText, subtle = globalThis.crypto && globalThis.crypto.subtle) {
+  if (!pinTokenOk(token) || !subtle) return { ok: false, error: "link" };
+  const pin = normalizePin(pinText);
+  if (!pin) return { ok: false, error: "pin" };
+  const a = tokenBytes(token);
+  const version = a[0];
+  let plain;
+  try {
+    const base = await subtle.importKey("raw", new TextEncoder().encode(pin), "PBKDF2", false, [
+      "deriveKey",
+    ]);
+    const key = await subtle.deriveKey(
+      { name: "PBKDF2", salt: a.slice(1, 17), iterations: PIN_ROUNDS[version], hash: "SHA-256" },
+      base,
+      { name: "AES-GCM", length: 256 },
+      false,
+      ["decrypt"]
+    );
+    plain = await subtle.decrypt(
+      { name: "AES-GCM", iv: a.slice(17, PIN_HEADER), additionalData: a.slice(0, 1) },
+      key,
+      a.slice(PIN_HEADER)
+    );
+  } catch (e) {
+    return { ok: false, error: "pin" };
+  }
+  // Remove the 0-byte padding.
+  let bytes = new Uint8Array(plain);
+  let end = bytes.length;
+  while (end > 0 && bytes[end - 1] === 0) end--;
+  bytes = bytes.slice(0, end);
+  const secret = parsePayload(bytes);
+  return secret ? { ok: true, secret } : { ok: false, error: "link" };
+}
+
+if (typeof document !== "undefined") {
+  // Saved theme of the Mapagino site, before the first paint.
+  try {
+    const savedTheme = localStorage.getItem("mapagino.theme");
+    if (savedTheme === "light" || savedTheme === "dark") {
+      document.documentElement.dataset.theme = savedTheme;
+    }
+  } catch (e) {}
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const $ = (id) => document.getElementById(id);
+    const card = $("secret");
+    const tag = $("secret-test");
+    const line = $("secret-line");
+    const name = $("secret-name");
+    const note = $("secret-note");
+    const button = $("secret-button");
+    const form = $("secret-pin");
+    const input = $("secret-pin-input");
+    const pinButton = $("secret-pin-button");
+    const error = $("secret-pin-error");
+    window.addEventListener("hashchange", () => location.reload());
+
+    function invalid(lineText, nameText) {
+      line.textContent = lineText || "Este link no está completo.";
+      name.textContent = nameText || "Pide al organizador que te lo envíe otra vez.";
+      name.classList.add("secret-name--small");
+      button.hidden = true;
+      form.hidden = true;
+      note.hidden = true;
+      card.dataset.step = "invalid";
+    }
+
+    let next = null;
+    function step(kind, lineParts, nameText, buttonText, onNext) {
+      card.dataset.step = kind;
+      line.textContent = "";
+      lineParts.forEach((part) => {
+        if (typeof part === "string") line.append(part);
+        else {
+          const b = document.createElement("b");
+          b.textContent = part.b;
+          line.append(b);
+        }
+      });
+      name.textContent = nameText;
+      name.classList.toggle("secret-name--small", kind !== "shown");
+      button.textContent = buttonText;
+      next = onNext;
+    }
+    button.addEventListener("click", () => {
+      if (next) next();
+      button.focus();
+    });
+
+    // greet -> reveal -> done, the same for #v= and #p= once the names are known.
+    function start(secret, focus) {
+      tag.hidden = !secret.test;
+      form.hidden = true;
+      button.hidden = false;
+      note.hidden = false;
+      function greet() {
+        step("hidden", ["Hola, ", { b: secret.giver }], "Tu amigo secreto te espera", "Ver mi amigo secreto", reveal);
+      }
+      function reveal() {
+        step("shown", [{ b: secret.giver }, ", le regalas a:"], secret.receiver, "Ocultar", done);
+      }
+      function done() {
+        step("done", ["Listo"], "Ya puedes cerrar esta página", "Ver otra vez", reveal);
+      }
+      greet();
+      if (focus) button.focus();
+    }
+
+    const pinToken = pinTokenFromHash(location.hash);
+    if (!pinToken) {
+      const old = decodeSecret(tokenFromHash(location.hash));
+      if (old) start(old, false);
+      else invalid();
+      return;
+    }
+    if (!pinTokenOk(pinToken)) {
+      invalid();
+      return;
+    }
+    if (!(globalThis.crypto && crypto.subtle)) {
+      invalid("Este navegador no puede abrir el link.", "Ábrelo con Chrome, Safari o Firefox actualizado.");
+      return;
+    }
+
+    // Nothing is saved: not the PIN, not the names.
+    card.dataset.step = "pin";
+    button.hidden = true;
+    note.hidden = true;
+    function askPin() {
+      form.hidden = false;
+      line.textContent = "Este link tiene PIN.";
+      name.textContent = "Escribe el PIN del segundo mensaje de WhatsApp.";
+    }
+    let busy = false;
+    function wrong(text) {
+      // Clear first, so the same message is read again by screen readers.
+      error.textContent = "";
+      setTimeout(() => {
+        error.textContent = text;
+      }, 50);
+      input.setAttribute("aria-invalid", "true");
+      input.focus();
+      input.select();
+    }
+    input.addEventListener("input", () => input.removeAttribute("aria-invalid"));
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (busy) return;
+      if (!normalizePin(input.value)) {
+        wrong("El PIN tiene 6 letras y números (sin 0, O, 1, I ni L). Revísalo.");
+        return;
+      }
+      // Key derivation takes about a second on a phone. Keep the focus on the input.
+      busy = true;
+      form.setAttribute("aria-busy", "true");
+      input.readOnly = true;
+      pinButton.setAttribute("aria-disabled", "true");
+      pinButton.textContent = "Abriendo…";
+      error.textContent = "";
+      const result = await decryptSecret(pinToken, input.value);
+      busy = false;
+      form.removeAttribute("aria-busy");
+      input.readOnly = false;
+      pinButton.removeAttribute("aria-disabled");
+      pinButton.textContent = "Abrir";
+      if (result.ok) {
+        input.value = "";
+        input.removeAttribute("aria-invalid");
+        start(result.secret, true);
+      } else if (result.error === "link") {
+        invalid();
+      } else {
+        wrong("El PIN no es correcto. Revisa el segundo mensaje. Si sigue igual, pide el PIN otra vez.");
+      }
+    });
+
+    // The PIN is in the link: open it without asking. If it fails, ask for the PIN.
+    const hashPin = pinFromHash(location.hash);
+    if (hashPin) {
+      form.hidden = true;
+      line.textContent = "Abriendo tu link…";
+      name.textContent = "";
+      decryptSecret(pinToken, hashPin).then((result) => {
+        if (result.ok) start(result.secret, true);
+        else if (result.error === "link") invalid();
+        else {
+          askPin();
+          wrong("El PIN del link no es correcto. Pide el link otra vez.");
+        }
+      });
+    } else {
+      askPin();
+    }
+  });
+}
+
+if (typeof module !== "undefined") {
+  module.exports = {
+    decodeSecret,
+    tokenFromHash,
+    pinTokenFromHash,
+    pinFromHash,
+    normalizePin,
+    pinTokenOk,
+    decryptSecret,
+    parsePayload,
+  };
+}

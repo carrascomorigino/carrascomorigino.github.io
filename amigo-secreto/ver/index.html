@@ -1,0 +1,79 @@
+<!doctype html>
+<!--
+  https://demos.mapagino.com/amigo-secreto/ver/#p=<token>&k=<PIN> (opens by itself; asks for the
+  PIN only when the link has none) and the old #v=<token>: the secret-friend link of the
+  "Amigo secreto" draw app (repo amigo-secreto, index.html).
+  Spanish only. On purpose this page has NO links, NO Google Tag Manager, NO Termly
+  and NO third-party request: the names live in the address after "#".
+  The CSP below blocks any script or request that is not from this site.
+  Self-contained: ver.js, ver.css, tokens.css, fonts/ and the images are in this folder.
+-->
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f8f7db" />
+    <meta name="description" content="Abre tu link para ver a quién le regalas." />
+    <meta property="og:title" content="Amigo secreto" />
+    <meta property="og:description" content="Abre tu link para ver a quién le regalas." />
+    <meta property="og:site_name" content="Mapagino" />
+    <title>Amigo secreto</title>
+    <link rel="icon" type="image/png" href="icon.png" />
+    <link rel="stylesheet" href="ver.css" />
+    <script src="ver.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="site-header-inner site-header-inner--center">
+        <img
+          src="logotipo.png"
+          alt="Mapagino"
+          class="site-logo"
+          width="2301"
+          height="705"
+        />
+      </div>
+    </header>
+
+    <main class="secret-main">
+      <section id="secret" class="secret-card" aria-live="polite">
+        <svg class="secret-gift" viewBox="0 0 64 64" aria-hidden="true">
+          <rect class="box" x="8" y="26" width="48" height="32" rx="4" />
+          <rect class="box" x="4" y="18" width="56" height="12" rx="4" />
+          <rect class="ribbon" x="28" y="18" width="8" height="40" />
+          <path class="ribbon" d="M32 18c-6-10-18-12-18-4 0 5 9 6 18 4zm0 0c6-10 18-12 18-4 0 5-9 6-18 4z" />
+        </svg>
+        <h1 class="secret-title">Amigo secreto</h1>
+        <p id="secret-test" class="secret-test" hidden>PRUEBA · No es el sorteo real</p>
+        <p id="secret-line" class="secret-line"></p>
+        <p id="secret-name" class="secret-name secret-name--small"></p>
+        <form id="secret-pin" class="secret-pin" novalidate hidden>
+          <label for="secret-pin-input" class="secret-pin-label">PIN (6 letras y números)</label>
+          <input
+            id="secret-pin-input"
+            class="secret-pin-input"
+            type="text"
+            maxlength="300"
+            autocomplete="off"
+            autocapitalize="characters"
+            autocorrect="off"
+            spellcheck="false"
+            enterkeyhint="go"
+            aria-describedby="secret-pin-error"
+          />
+          <p id="secret-pin-error" class="secret-pin-error" role="alert"></p>
+          <button id="secret-pin-button" type="submit" class="secret-button">Abrir</button>
+        </form>
+        <button id="secret-button" type="button" class="secret-button">Ver mi amigo secreto</button>
+        <noscript><p class="secret-note">Activa JavaScript para ver tu amigo secreto.</p></noscript>
+        <p id="secret-note" class="secret-note">Solo tú ves este nombre. No lo compartas.</p>
+      </section>
+    </main>
+  </body>
+</html>
