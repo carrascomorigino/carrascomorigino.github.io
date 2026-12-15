@@ -323,7 +323,7 @@ function render(){
   var d=drawSubset(),miss=missingPhones(),noCrypto=state.secret&&!cryptoOk();
   var few=d.test?d.idx.length<2:state.people.length<3;
   var prob=few?{html:'',stuck:[]}:problemHtml(d);
-  var h='<section class="intro"><p class="eyebrow">Mapagino · Herramientas</p><h1 class="display">Amigo secreto</h1><p class="lead">Escribe los nombres. Marca quién no puede regalar a quién. Luego sortea.</p></section>';
+  var h='<section class="intro"><p class="eyebrow">Mapagino · Herramientas</p><h1 class="display">AMISTAD SECRETA</h1><p class="lead">Escribe los nombres. Marca quién no puede regalar a quién. Luego sortea.</p></section>';
   h+='<div class="card"><div class="row"><input id="nm" class="field" type="text" placeholder="Nombre" autocomplete="off" enterkeyhint="done" aria-label="Nombre"><button id="add" class="button button-primary">Agregar</button></div>';
   h+='<div class="hint">Puedes pegar varios nombres separados por coma.</div></div>';
   if(state.people.length){
@@ -533,7 +533,7 @@ function renderSecret(){
   var ok=!!linkBase(),sent=state.sent||[];
   var dp=state.drawPeople||state.people;
   var ready=!!(state.links&&state.links.length===dp.length);
-  var h='<section class="intro"><p class="eyebrow">Amigo secreto</p><h1 class="display">'+(state.testRun?'🧪 Prueba':'Sorteo secreto')+'</h1><p class="lead">Cada persona recibe 1 mensaje por WhatsApp con su link. El link ya trae el PIN y se abre solo. Tú no ves a quién le toca.</p></section>';
+  var h='<section class="intro"><p class="eyebrow">AMISTAD SECRETA</p><h1 class="display">'+(state.testRun?'🧪 Prueba':'Sorteo secreto')+'</h1><p class="lead">Cada persona recibe 1 mensaje por WhatsApp con su link. El link ya trae el PIN y se abre solo. Tú no ves a quién le toca.</p></section>';
   if(state.testRun)h+='<div class="note test-note">🧪 <b>Modo prueba.</b> Solo las personas marcadas reciben el mensaje. Este no es el sorteo real.</div>';
   if(!ok)h+='<div class="msg" role="alert">La dirección de la página de links no es válida (debe empezar con https://). Vuelve atrás y corrígela en "Opciones avanzadas", o bórrala para usar la de demos.mapagino.com.</div>';
   // Un sorteo guardado sin links (versión anterior, o se cerró la app mientras los preparaba):
@@ -598,7 +598,7 @@ function editPhone(i){
 }
 function renderDraw(){
   if(state.secret)return renderSecret();
-  var h='<section class="intro"><p class="eyebrow">Amigo secreto</p><h1 class="display">Sorteo listo</h1><p class="lead">Pasa el celular. Cada persona toca su nombre, mira, y toca "Ocultar".</p></section><div class="list">';
+  var h='<section class="intro"><p class="eyebrow">AMISTAD SECRETA</p><h1 class="display">Sorteo listo</h1><p class="lead">Pasa el celular. Cada persona toca su nombre, mira, y toca "Ocultar".</p></section><div class="list">';
   state.people.forEach(function(p,i){
     var s=state.seen.indexOf(i)>-1;
     h+='<button class="pick" data-i="'+i+'"><span>'+esc(p.name)+'</span><span class="seen">'+(s?'✓ ya vio':'')+'</span></button>';
