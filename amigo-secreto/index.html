@@ -92,7 +92,7 @@ function defaults(){
   // Nombres de ejemplo (esta página es pública). Ana0 Beto1 Carla2 Diego3 Elena4 Félix5
   var names=['Ana','Beto','Carla','Diego','Elena','Félix'];
   var people=names.map(function(n){return {name:n,no:[]};});
-  [[0,1]].forEach(function(p){people[p[0]].no.push(p[1]);people[p[1]].no.push(p[0]);});
+  [].forEach(function(p){people[p[0]].no.push(p[1]);people[p[1]].no.push(p[0]);});
   return {people:people,result:null,seen:[],view:'setup'};
 }
 var state=defaults();
