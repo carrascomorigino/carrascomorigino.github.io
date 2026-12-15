@@ -341,3 +341,68 @@
 .friend-hint {
   margin: 0 0 var(--space-4);
 }
+
+/* Footer: carbon band in both themes, like mapagino.com */
+.footer {
+  background-color: var(--carbon);
+  color: var(--crema);
+  padding: var(--space-8) var(--space-4) var(--space-6);
+}
+
+.footer-container {
+  max-width: 1080px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-6);
+}
+
+.footer-title {
+  margin: 0 0 var(--space-2);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #cfcdb4;
+}
+
+.footer-group ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.footer-group a {
+  display: inline-block;
+  padding: var(--space-1) 0;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--celeste);
+  text-decoration: none;
+}
+
+.footer-group a:hover,
+.footer-group p a {
+  text-decoration: underline;
+}
+
+.footer-group p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 22px;
+}
+
+.footer :focus-visible {
+  outline-color: var(--amarillo);
+}
+
+.copyright {
+  max-width: 1080px;
+  margin: var(--space-6) auto 0;
+  padding-top: var(--space-4);
+  border-top: 1px solid rgba(248, 247, 219, 0.14);
+  font-size: 13px;
+  line-height: 18px;
+  color: #cfcdb4;
+}

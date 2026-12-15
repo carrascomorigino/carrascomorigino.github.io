@@ -1,7 +1,7 @@
 // /amigo-secreto/ver/#p=<token>&k=<PIN> and /amigo-secreto/ver/#v=<token> (old, no PIN):
 // the secret-friend link sent by WhatsApp from the "Amigo secreto" draw app
 // (repo amigo-secreto, index.html). The token is after "#", so the server never
-// gets it. This page has no analytics and no links, and its CSP blocks every
+// gets it. This page has no analytics, and its CSP blocks every
 // network request (connect-src 'none'), so the names stay on the phone.
 // (WhatsApp does get the link and the PIN: they are in the wa.me messages.)
 //
