@@ -1,0 +1,259 @@
+/* /amigo-secreto: the secret-friend link page (amigo-secreto.html).
+   A Christmas version of the Mapagino style. Tokens live in tokens.css. */
+@import url("tokens.css");
+
+.secret-main {
+  position: relative;
+  flex-grow: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: var(--space-8) var(--space-4) var(--space-12);
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 0%, var(--surface-tint) 0%, rgba(229, 242, 245, 0) 60%),
+    var(--surface);
+}
+
+/* Falling snow: two layers of dots. Off with reduced motion (tokens.css). */
+.secret-main::before,
+.secret-main::after {
+  content: "";
+  position: absolute;
+  inset: -200px 0 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle, var(--snow) 0 3px, transparent 4px),
+    radial-gradient(circle, var(--snow) 0 2px, transparent 3px);
+  background-size: 120px 120px, 70px 70px;
+  background-position: 10px 0, 40px 30px;
+  animation: snow 18s linear infinite;
+}
+
+.secret-main::after {
+  background-size: 160px 160px, 95px 95px;
+  background-position: 70px 50px, 15px 80px;
+  animation-duration: 28s;
+  opacity: 0.7;
+}
+
+@keyframes snow {
+  to {
+    transform: translateY(200px);
+  }
+}
+
+.secret-card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 480px;
+  padding: var(--space-8) var(--space-6);
+  background-color: var(--surface-raised);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-card);
+  text-align: center;
+  overflow: hidden;
+}
+
+/* Garland of lights on top of the card */
+.secret-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 10px;
+  background-image:
+    radial-gradient(circle at 12px 5px, var(--borgona) 0 4px, transparent 5px),
+    radial-gradient(circle at 36px 5px, var(--amarillo) 0 4px, transparent 5px),
+    radial-gradient(circle at 60px 5px, var(--celeste) 0 4px, transparent 5px);
+  background-size: 72px 10px;
+}
+
+.secret-gift {
+  display: block;
+  width: 72px;
+  height: 72px;
+  margin: var(--space-2) auto var(--space-3);
+}
+
+.secret-gift .box {
+  fill: var(--primary);
+}
+
+.secret-gift .ribbon {
+  fill: var(--amarillo);
+}
+
+.secret-title {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 32px;
+  line-height: 38px;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.secret-test {
+  display: inline-block;
+  margin: 0 0 var(--space-3);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background-color: var(--surface-tint);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.secret-test[hidden],
+.secret-note[hidden],
+.secret-button[hidden],
+.secret-pin[hidden] {
+  display: none;
+}
+
+/* PIN step (#p= links) */
+.secret-pin {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.secret-pin-label {
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 700;
+}
+
+.secret-pin-input {
+  width: 100%;
+  max-width: 240px;
+  min-height: 56px;
+  padding: var(--space-2) var(--space-4);
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background-color: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.secret-pin-input:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.secret-pin-input[aria-invalid="true"] {
+  border-color: var(--primary);
+}
+
+.secret-pin-error {
+  min-height: 22px;
+  margin: 0 0 var(--space-2);
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.secret-pin-error:empty {
+  min-height: 0;
+  margin: 0;
+}
+
+.secret-button[aria-disabled="true"] {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.secret-line {
+  margin: var(--space-4) 0 var(--space-2);
+  font-size: 18px;
+  line-height: 26px;
+  overflow-wrap: anywhere;
+}
+
+.secret-name {
+  margin: 0 0 var(--space-8);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 48px;
+  line-height: 56px;
+  text-transform: uppercase;
+  color: var(--primary);
+  overflow-wrap: anywhere;
+}
+
+/* Two classes, so the phone size of .secret-name below does not win. */
+.secret-name.secret-name--small {
+  font-family: var(--font-sans);
+  font-size: 18px;
+  line-height: 26px;
+  text-transform: none;
+  color: var(--ink-muted);
+}
+
+.secret-card[data-step="shown"] {
+  border-color: var(--primary);
+}
+
+.secret-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 64px;
+  min-height: 48px;
+  padding: var(--space-3) var(--space-6);
+  border: 0;
+  border-radius: var(--radius-md);
+  background-color: var(--primary);
+  color: var(--on-primary);
+  font: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.secret-button:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.secret-note {
+  margin: var(--space-6) 0 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--ink-muted);
+}
+
+.site-header-inner--center {
+  justify-content: center;
+}
+
+@media (max-width: 480px) {
+  .secret-main {
+    padding-top: var(--space-6);
+  }
+
+  .secret-card {
+    padding: var(--space-8) var(--space-4) var(--space-6);
+    border-radius: var(--radius-lg);
+  }
+
+  .secret-name {
+    font-size: 40px;
+    line-height: 48px;
+  }
+}
