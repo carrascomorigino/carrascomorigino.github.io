@@ -284,7 +284,7 @@ if (typeof document !== "undefined") {
       button.hidden = false;
       note.hidden = false;
       function greet() {
-        step("hidden", ["Hola, ", { b: secret.giver }], "Tu amigo secreto te espera", "Ver mi amigo secreto", reveal);
+        step("hidden", ["Hola, ", { b: secret.giver }], "Tu amistad secreta te espera", "Ver mi amistad secreta", reveal);
       }
       function reveal() {
         step("shown", [{ b: secret.giver }, ", le regalas a:"], secret.receiver, "Ocultar", done);
@@ -328,7 +328,7 @@ if (typeof document !== "undefined") {
         });
         friendList.hidden = !list.length;
         friendEmpty.textContent = list.length
-          ? "Vuelve a abrir este link más adelante: tu amigo puede cambiar su lista."
+          ? "Vuelve a abrir este link más adelante: esa persona puede cambiar su lista."
           : "Aquí verás los deseos de " + secret.receiver + " cuando ponga su lista. Vuelve a abrir este link más tarde. " +
             "Si no aparece, pregunta a alguien que lo conozca, o regala algo que nazca de tu corazón. 💛";
       }
