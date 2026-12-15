@@ -551,6 +551,12 @@ function renderSecret(){
       +'<button class="button button-secondary full" data-e="'+i+'">✎ Cambiar número</button></div>';
   });
   h+='</div>';
+  if(ready){
+    var cl=cloudGet(),saved=!!cl.sig&&cl.sig===drawSig();
+    h+='<div class="card cloud-card"><div class="name">🎁 Listas de deseos<span class="rules">'+(saved?'✓ Sorteo guardado con '+esc(cl.email):'Guarda el sorteo para que cada persona pueda poner 3 deseos en su link.')+'</span></div>'
+      +'<div class="row tools"><button class="button button-'+(saved?'secondary':'primary')+'" id="csave">'+(saved?'Guardar otra vez':'Guardar sorteo')+'</button>'
+      +(saved&&cl.key?'<button class="button button-secondary" id="cstatus">Ver quién puso su lista</button>':'')+'</div></div>';
+  }
   h+='<div class="hint">¿Número equivocado? Toca "Cambiar número" y reenvía el link. El link sigue igual.</div>';
   h+='<div class="row tools"><button class="button button-secondary" id="back">Volver atrás</button><button class="button button-secondary" id="again">Sortear de nuevo</button></div>';
   app.innerHTML=h;
@@ -563,6 +569,8 @@ function renderSecret(){
   [].forEach.call(app.querySelectorAll('[data-e]'),function(b){b.onclick=function(){editPhone(+b.dataset.e);};});
   document.getElementById('back').onclick=function(){linkRun++;linking=false;state.view='setup';state.result=null;state.links=null;save();render();};
   document.getElementById('again').onclick=function(){doDraw();};
+  var cs=document.getElementById('csave');if(cs)cs.onclick=openCloudSave;
+  var ct=document.getElementById('cstatus');if(ct)ct.onclick=openStatus;
 }
 // Cambiar el teléfono de una persona después del sorteo. El link de WhatsApp se arma otra vez al dibujar.
 function editPhone(i){
@@ -686,6 +694,102 @@ function waUrl(i){
   return waTo(p,(state.testRun?'🧪 PRUEBA del amigo secreto (no es el sorteo real)':'🎁 Amigo secreto')+'\nHola '+p.name+', abre este link para ver a quién le regalas:\n'+link);
 }
 /* ---------- fin link secreto ---------- */
+/* ---------- Listas de deseos (API) ---------- */
+// API: repo privado amigo-secreto-api. A la API van nombres, teléfonos y SHA-256 del token de cada link.
+// Nunca el token, el PIN ni quién le regala a quién. La clave del organizador queda en este navegador.
+// La misma dirección va en ver/ver.js y en el CSP (connect-src) de index.html y ver/index.html.
+var API_URL='https://amigo-api.carrascomori-ginoluis.workers.dev';
+var CLOUD_KEY='amigo-secreto-api';
+function cloudGet(){try{return JSON.parse(localStorage.getItem(CLOUD_KEY)||'null')||{};}catch(e){return {};}}
+function cloudSet(c){try{localStorage.setItem(CLOUD_KEY,JSON.stringify(c));}catch(e){}}
+function sha256hex(s){return crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)).then(function(b){return [].map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2);}).join('');});}
+function api(path,body,key){
+  var h={'Content-Type':'application/json'};if(key)h.Authorization=key;
+  return fetch(API_URL+path,{method:'POST',headers:h,body:JSON.stringify(body)}).then(function(r){
+    return r.json().catch(function(){return {};}).then(function(j){j.status=r.status;return j;});
+  },function(){return {status:0,error:'network'};});
+}
+var API_ERR={network:'No hay conexión con el servidor. Intenta otra vez.',slow_down:'Demasiados intentos. Espera un rato.',locked:'Demasiados códigos equivocados. Espera 24 horas.',
+  bad_code:'El código no es correcto.',code:'El código tiene 6 números.',same_name:'Hay dos personas con el mismo nombre. Cambia uno y sortea de nuevo.',
+  link_taken:'Estos links ya están guardados con otro correo.',expired:'El servidor ya no guarda sorteos de esta temporada.',email:'Revisa el correo.'};
+function apiMsg(r){return API_ERR[r.error]||'Algo falló ('+(r.error||r.status)+'). Intenta otra vez.';}
+// Cambia con cada sorteo nuevo: así se sabe si falta guardar otra vez.
+function drawSig(){return (state.links||[]).map(function(l){return l.token.slice(-6);}).join('');}
+function cloudPeople(){
+  return Promise.all(state.drawPeople.map(function(p,i){
+    return sha256hex(state.links[i].token).then(function(h){return {name:p.name,phone:p.phone||'',tokenHash:h};});
+  }));
+}
+function openCloudSave(){
+  var c=cloudGet(),d=sheet('Guardar sorteo');
+  d.innerHTML='<div class="in"><h2 class="sheet-title">Guardar sorteo</h2>'
+    +'<label class="hint" for="cmail">Tu correo. Si cambias de celular o borras los datos, te enviamos un código para recuperar el sorteo.</label>'
+    +'<input id="cmail" class="field" type="email" autocomplete="email" maxlength="254" value="'+esc(c.email||'')+'">'
+    +'<div id="ccodebox" hidden><label class="hint" for="ccode">Código de 6 números (revisa tu correo)</label>'
+    +'<input id="ccode" class="field" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></div>'
+    +'<p class="hint">Al servidor van los nombres, los teléfonos y una huella de cada link. Nunca el PIN ni quién le regala a quién.</p>'
+    +'<div class="msg" id="cerr" role="alert"></div>'
+    +'<div class="row tools"><button class="button button-secondary" id="ccancel">Cancelar</button><button class="button button-primary" id="cok">Guardar</button></div></div>';
+  showSheet(d);
+  var mail=d.querySelector('#cmail'),box=d.querySelector('#ccodebox'),code=d.querySelector('#ccode'),err=d.querySelector('#cerr'),ok=d.querySelector('#cok'),busy=false;
+  mail.focus();
+  function close(){hideSheet(d);var b=document.getElementById('csave');if(b)b.focus();}
+  d.querySelector('#ccancel').onclick=close;
+  d.onkeydown=function(e){if(e.key==='Escape')close();else if(e.key==='Enter'&&(e.target===mail||e.target===code))ok.click();};
+  function idle(){busy=false;ok.removeAttribute('aria-disabled');}
+  function fail(r){idle();err.textContent=apiMsg(r);}
+  function saveDraw(email){
+    var cur=cloudGet();
+    return cloudPeople().then(function(people){
+      return api('/draw',{email:email,people:people,test:!!state.testRun},cur.email===email?cur.key:null);
+    }).then(function(r){
+      if(r.key)cloudSet({email:email,key:r.key});
+      if(r.ok){var n=cloudGet();n.sig=drawSig();cloudSet(n);close();render();return;}
+      if(r.error!=='need_code')return fail(r);
+      return api('/code/send',{email:email}).then(function(s){
+        if(!s.ok)return fail(s);
+        idle();box.hidden=false;ok.textContent='Confirmar código';code.focus();
+        err.textContent='Este correo ya tiene un sorteo guardado. Te enviamos un código.';
+      });
+    });
+  }
+  ok.onclick=function(){
+    if(busy)return;
+    var email=mail.value.trim().toLowerCase();
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){err.textContent='Escribe un correo válido.';mail.focus();return;}
+    busy=true;ok.setAttribute('aria-disabled','true');err.textContent='';
+    if(box.hidden){saveDraw(email);return;}
+    api('/code/check',{email:email,code:code.value}).then(function(r){
+      if(!r.key)return fail(r);
+      cloudSet({email:email,key:r.key});
+      return saveDraw(email);
+    });
+  };
+}
+// Quién ya puso su lista y cuántos deseos. El organizador no ve los deseos.
+function openStatus(){
+  var c=cloudGet(),d=sheet('Listas de deseos');
+  d.innerHTML='<div class="in"><h2 class="sheet-title">Listas de deseos</h2><div id="slist" role="status">Cargando…</div>'
+    +'<p class="hint">Solo ves cuántos deseos puso cada persona, no cuáles. Recuerda al grupo que pueden ponerlos en su mismo link.</p>'
+    +'<div class="row tools"><button class="button button-secondary" id="sdel">Borrar datos del servidor</button><button class="button button-primary" id="sclose">Cerrar</button></div></div>';
+  showSheet(d);
+  var box=d.querySelector('#slist'),del=d.querySelector('#sdel'),armed=false;
+  function close(){hideSheet(d);var b=document.getElementById('cstatus')||document.getElementById('csave');if(b)b.focus();}
+  d.querySelector('#sclose').onclick=close;d.onkeydown=function(e){if(e.key==='Escape')close();};
+  d.querySelector('#sclose').focus();
+  api('/status',{email:c.email},c.key).then(function(r){
+    if(!r.people){box.textContent=r.error==='need_code'?'Toca "Guardar otra vez" para confirmar tu correo.':apiMsg(r);return;}
+    var n=r.people.filter(function(p){return p.wishes>0;}).length;
+    box.innerHTML='<p><b>'+n+' de '+r.people.length+'</b> ya pusieron su lista.</p><ul class="wish-status">'
+      +r.people.map(function(p){return '<li><span>'+(p.wishes?'✓ ':'')+esc(p.name)+'</span><span>'+(p.wishes?p.wishes+(p.wishes===1?' deseo':' deseos'):'todavía no')+'</span></li>';}).join('')+'</ul>';
+  });
+  // Sin confirm(): el primer toque arma el botón, el segundo borra.
+  del.onclick=function(){
+    if(!armed){armed=true;del.textContent='Toca otra vez para borrar todo';return;}
+    api('/delete',{email:c.email},c.key).then(function(r){if(r.ok){cloudSet({});close();render();}else box.textContent=apiMsg(r);});
+  };
+}
+/* ---------- fin listas de deseos ---------- */
 // Un link que apunta a esta app se abre en la página ver/.
 if(/^#[vp]=[A-Za-z0-9_&=-]+$/.test(location.hash||''))location.replace(DEFAULT_BASE+location.hash);
 else{load();importShared();render();window.addEventListener('hashchange',function(){if(/^#s=/.test(location.hash)){importShared();render();}});}
