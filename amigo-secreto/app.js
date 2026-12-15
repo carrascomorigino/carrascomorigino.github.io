@@ -387,7 +387,6 @@ function render(){
   if(bs)bs.oninput=function(){state.base=bs.value;save();};
   document.getElementById('share').onclick=openShare;
   document.getElementById('reset').onclick=function(){
-    if(!confirm('¿Volver a los participantes y reglas por defecto?'))return;
     state=defaults();msg='';showAll=false;save();render();
   };
 }
@@ -428,7 +427,6 @@ function wireDrag(){
   });
 }
 function removePerson(i){
-  if(!confirm('¿Quitar a '+state.people[i].name+'?'))return;
   state.people.splice(i,1);
   state.people.forEach(function(p){p.no=p.no.filter(function(j){return j!==i;}).map(function(j){return j>i?j-1:j;});});
   save();render();
@@ -505,14 +503,13 @@ function openShare(){
   d.onkeydown=function(e){if(e.key==='Escape')close();};
   body();showSheet(d);d.querySelector('#shcopy').focus();
 }
-// Abre un link '#s=': pregunta antes de reemplazar la lista guardada.
+// Abre un link '#s=' y reemplaza la lista guardada, sin preguntar.
 function importShared(){
   if(!/^#s=/.test(location.hash||''))return;
   var s=setupFromHash(location.hash);
   history.replaceState(null,'',location.pathname+location.search); // los teléfonos salen de la barra de direcciones
   if(!s){msg='El link de configuración está dañado. No se cambió nada.';return;}
-  var drawOpen=state.view==='draw'&&state.result,phones=s.people.filter(function(p){return p.phone;}).length;
-  if(!confirm('¿Cargar la configuración compartida?\n'+s.people.length+' personas, '+phones+' teléfonos. Modo secreto: '+(s.secret?'sí':'no')+'. Modo prueba: '+(s.test?'sí':'no')+'.\nReemplaza tu lista actual'+(drawOpen?' y borra el sorteo abierto':'')+'.'))return;
+  var phones=s.people.filter(function(p){return p.phone;}).length;
   linkRun++;linking=false;
   state={people:s.people,result:null,seen:[],view:'setup',secret:s.secret,test:s.test,base:state.base};
   // Un link falso podría cambiar un teléfono y mandar un link secreto a otra persona.
@@ -564,8 +561,8 @@ function renderSecret(){
   }
   [].forEach.call(app.querySelectorAll('[data-s]'),function(a){a.onclick=function(){mark('sent',+a.dataset.s);};});
   [].forEach.call(app.querySelectorAll('[data-e]'),function(b){b.onclick=function(){editPhone(+b.dataset.e);};});
-  document.getElementById('back').onclick=function(){if(confirm('Se pierde el sorteo actual. ¿Seguir?')){linkRun++;linking=false;state.view='setup';state.result=null;state.links=null;save();render();}};
-  document.getElementById('again').onclick=function(){if(confirm('Se pierde el sorteo actual. ¿Sortear de nuevo?'))doDraw();};
+  document.getElementById('back').onclick=function(){linkRun++;linking=false;state.view='setup';state.result=null;state.links=null;save();render();};
+  document.getElementById('again').onclick=function(){doDraw();};
 }
 // Cambiar el teléfono de una persona después del sorteo. El link de WhatsApp se arma otra vez al dibujar.
 function editPhone(i){
@@ -611,8 +608,8 @@ function renderDraw(){
   app.innerHTML=h;
   [].forEach.call(app.querySelectorAll('[data-i]'),function(b){b.onclick=function(){show(+b.dataset.i);};});
   document.getElementById('org').onclick=function(){showAll=!showAll;render();};
-  document.getElementById('back').onclick=function(){if(confirm('Se pierde el sorteo actual. ¿Seguir?')){state.view='setup';state.result=null;save();render();}};
-  document.getElementById('again').onclick=function(){if(confirm('Se pierde el sorteo actual. ¿Sortear de nuevo?'))doDraw();};
+  document.getElementById('back').onclick=function(){state.view='setup';state.result=null;save();render();};
+  document.getElementById('again').onclick=function(){doDraw();};
 }
 function show(i){
   var d=document.createElement('div');d.className='reveal hid';
