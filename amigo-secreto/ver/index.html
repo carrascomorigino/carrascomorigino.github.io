@@ -5,7 +5,8 @@
   "Amigo secreto" draw app (repo amigo-secreto, index.html).
   Spanish only. On purpose this page has NO links, NO Google Tag Manager, NO Termly
   and NO third-party request: the names live in the address after "#".
-  The CSP below blocks any script or request that is not from this site.
+  The CSP below blocks any script or request that is not from this site, except the
+  wish-list API (it gets SHA-256 of the link token, never the token, the PIN or the names).
   Self-contained: ver.js, ver.css, tokens.css, fonts/ and the images are in this folder.
 -->
 <html lang="es">
@@ -13,7 +14,7 @@
     <meta charset="UTF-8" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src https://amigo-api.carrascomori-ginoluis.workers.dev; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
     />
     <meta name="referrer" content="no-referrer" />
     <meta name="robots" content="noindex, nofollow" />
@@ -82,6 +83,30 @@
         <button id="secret-button" type="button" class="secret-button">Ver mi amigo secreto</button>
         <noscript><p class="secret-note">Activa JavaScript para ver tu amigo secreto.</p></noscript>
         <p id="secret-note" class="secret-note">Solo tú ves este nombre. No lo compartas.</p>
+      </section>
+
+      <section id="friend" class="secret-card wish-card" aria-labelledby="friend-title" hidden>
+        <h2 id="friend-title" class="wish-title">Deseos de tu amigo secreto</h2>
+        <ul id="friend-list" class="wish-list" hidden></ul>
+        <p id="friend-empty" class="wish-text"></p>
+      </section>
+
+      <section id="mine" class="secret-card wish-card" aria-labelledby="mine-title" hidden>
+        <h2 id="mine-title" class="wish-title">Tu lista de deseos</h2>
+        <p class="wish-text">Describe en pocas palabras hasta 3 regalos que te gustaría recibir. Sin links, por favor.</p>
+        <form id="mine-form" class="wish-form" novalidate>
+          <label for="wish-0" class="wish-label">Deseo 1</label>
+          <input id="wish-0" class="wish-input" type="text" maxlength="80" autocomplete="off" aria-describedby="wish-0-left" />
+          <p id="wish-0-left" class="wish-left"></p>
+          <label for="wish-1" class="wish-label">Deseo 2</label>
+          <input id="wish-1" class="wish-input" type="text" maxlength="80" autocomplete="off" aria-describedby="wish-1-left" />
+          <p id="wish-1-left" class="wish-left"></p>
+          <label for="wish-2" class="wish-label">Deseo 3</label>
+          <input id="wish-2" class="wish-input" type="text" maxlength="80" autocomplete="off" aria-describedby="wish-2-left" />
+          <p id="wish-2-left" class="wish-left"></p>
+          <p id="mine-msg" class="secret-pin-error" role="status"></p>
+          <button id="mine-button" type="submit" class="secret-button">Enviar mi lista</button>
+        </form>
       </section>
     </main>
   </body>
