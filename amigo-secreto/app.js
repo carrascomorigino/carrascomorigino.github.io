@@ -484,7 +484,7 @@ function openShare(){
       +(withPhones?'<p class="msg">El link tiene los teléfonos. Envíalo solo a quien organiza el sorteo. Para enviarlo por WhatsApp desde aquí, quita los teléfonos.</p>':'')
       +'<input id="shurl" class="field" type="text" readonly value="'+esc(url)+'" aria-label="Link para compartir">'
       +'<div class="row wrap tools"><button class="button button-primary" id="shcopy">Copiar link</button>'
-      +(withPhones?'':'<a class="button button-secondary" id="shwa" target="_blank" rel="noopener" href="'+esc('https://wa.me/?text='+encodeURIComponent('Configuración del amigo secreto:\n'+url))+'">Enviar por WhatsApp</a>')
+      +(withPhones?'':'<a class="button button-secondary" id="shwa" target="_blank" rel="noopener" href="'+esc('https://wa.me/?text='+encodeURIComponent('Configuración de la amistad secreta:\n'+url))+'">Enviar por WhatsApp</a>')
       +(navigator.share?'<button class="button button-secondary" id="shsys">Compartir…</button>':'')+'</div>'
       +'<p class="hint" id="shmsg" role="status"></p>'
       +'<button class="button button-secondary big" id="shclose">Cerrar</button></div>';
@@ -496,7 +496,7 @@ function openShare(){
       else{inp.select();try{document.execCommand('copy');done();}catch(e){m.textContent='Selecciona el link y cópialo.';}}
     };
     var sys=d.querySelector('#shsys');
-    if(sys)sys.onclick=function(){navigator.share({title:'Amigo secreto',url:url}).catch(function(){});};
+    if(sys)sys.onclick=function(){navigator.share({title:'Amistad secreta',url:url}).catch(function(){});};
     d.querySelector('#shclose').onclick=close;
   }
   function close(){hideSheet(d);var b=document.getElementById('share');if(b)b.focus();}
@@ -691,7 +691,7 @@ function waTo(p,text){return 'https://wa.me/'+(p.phone||'').replace(/\D/g,'')+'?
 // Un solo mensaje: el link trae el PIN y la página lo usa sola.
 function waUrl(i){
   var p=state.drawPeople[i],link=linkBase()+'#p='+state.links[i].token+'&k='+state.links[i].pin;
-  return waTo(p,(state.testRun?'🧪 PRUEBA del amigo secreto (no es el sorteo real)':'🎁 Amigo secreto')+'\nHola '+p.name+', abre este link para ver a quién le regalas:\n'+link);
+  return waTo(p,(state.testRun?'🧪 PRUEBA de la amistad secreta (no es el sorteo real)':'🎁 Amistad secreta')+'\nHola '+p.name+', abre este link para ver a quién le regalas:\n'+link);
 }
 /* ---------- fin link secreto ---------- */
 /* ---------- Listas de deseos (API) ---------- */
