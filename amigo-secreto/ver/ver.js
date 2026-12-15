@@ -333,6 +333,12 @@ if (typeof document !== "undefined") {
             "Si no aparece, pregunta a alguien que lo conozca, o regala algo que nazca de tu corazón. 💛";
       }
       friendReady = true;
+      // First screen: tell the person that the button also shows the wish list.
+      if (card.dataset.step === "hidden") {
+        const bold = document.createElement("b");
+        bold.textContent = "lista de deseos";
+        name.append(" con su ", bold);
+      }
       friendCard.hidden = card.dataset.step !== "shown";
       friendHint.hidden = card.dataset.step !== "done";
       mine.hidden = false;
