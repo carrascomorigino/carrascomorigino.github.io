@@ -242,6 +242,8 @@ if (typeof document !== "undefined") {
     const NO_LINKS = "Sin links, por favor. Describe el regalo con palabras.";
     // The friend's wishes show only while the friend's name shows.
     let friendReady = false;
+    // null = unknown (draw not saved, or server error); true = the friend has a list; false = no list yet.
+    let hasList = null;
 
     function invalid(lineText, nameText) {
       line.textContent = lineText || "Este link no está completo.";
@@ -257,7 +259,7 @@ if (typeof document !== "undefined") {
     function step(kind, lineParts, nameText, buttonText, onNext) {
       card.dataset.step = kind;
       friendCard.hidden = !(friendReady && kind === "shown");
-      friendHint.hidden = !(friendReady && kind === "done");
+      friendHint.hidden = !(hasList !== null && kind === "done");
       line.textContent = "";
       lineParts.forEach((part) => {
         if (typeof part === "string") line.append(part);
@@ -327,6 +329,10 @@ if (typeof document !== "undefined") {
           friendList.append(li);
         });
         friendList.hidden = !list.length;
+        hasList = list.length > 0;
+        if (!hasList) {
+          friendHint.textContent = "Tu amistad secreta todavía no tiene lista de deseos. Vuelve a entrar más tarde y recarga la página.";
+        }
         friendEmpty.textContent = list.length
           ? "Vuelve a abrir este link más adelante: esa persona puede cambiar su lista."
           : "Aquí verás los deseos de " + secret.receiver + " cuando ponga su lista. Vuelve a abrir este link más tarde. " +
@@ -334,13 +340,18 @@ if (typeof document !== "undefined") {
       }
       friendReady = true;
       // First screen: tell the person that the button also shows the wish list.
-      if (card.dataset.step === "hidden") {
+      if (card.dataset.step === "hidden" && hasList !== null) {
         const bold = document.createElement("b");
-        bold.textContent = "lista de deseos";
-        name.append(" con su ", bold);
+        if (hasList) {
+          bold.textContent = "lista de deseos";
+          name.append(" con su ", bold);
+        } else {
+          bold.textContent = "sin lista de deseos";
+          name.append(", todavía ", bold, ". Vuelve a entrar más tarde.");
+        }
       }
       friendCard.hidden = card.dataset.step !== "shown";
-      friendHint.hidden = card.dataset.step !== "done";
+      friendHint.hidden = hasList === null || card.dataset.step !== "done";
       mine.hidden = false;
       wishInputs.forEach((input, i) => {
         const update = () => {
