@@ -533,7 +533,7 @@ function renderSecret(){
   var ok=!!linkBase(),sent=state.sent||[];
   var dp=state.drawPeople||state.people;
   var ready=!!(state.links&&state.links.length===dp.length);
-  var h='<section class="intro"><p class="eyebrow">AMISTAD SECRETA</p><h1 class="display">'+(state.testRun?'🧪 Prueba':'Sorteo secreto')+'</h1><p class="lead">Cada persona recibe 1 mensaje por WhatsApp con su link. El link ya trae el PIN y se abre solo. Tú no ves a quién le toca.</p></section>';
+  var h='<section class="intro"><p class="eyebrow">AMISTAD SECRETA</p><h1 class="display">'+(state.testRun?'🧪 Prueba':'Sorteo secreto')+'</h1><p class="lead">Cada persona recibe 1 mensaje por WhatsApp con su link. El link ya trae el PIN y se abre solo. Tú no ves a quién le toca. Si abres el link de otra persona, arruinas su sorpresa. 🎁</p></section>';
   if(state.testRun)h+='<div class="note test-note">🧪 <b>Modo prueba.</b> Solo las personas marcadas reciben el mensaje. Este no es el sorteo real.</div>';
   if(!ok)h+='<div class="msg" role="alert">La dirección de la página de links no es válida (debe empezar con https://). Vuelve atrás y corrígela en "Opciones avanzadas", o bórrala para usar la de demos.mapagino.com.</div>';
   // Un sorteo guardado sin links (versión anterior, o se cerró la app mientras los preparaba):

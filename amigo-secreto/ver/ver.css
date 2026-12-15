@@ -406,3 +406,57 @@
   line-height: 18px;
   color: #cfcdb4;
 }
+
+/* Theme button (same look as the app header). It sits at the right of the centered logo. */
+.site-header-inner--center {
+  position: relative;
+}
+
+.header-actions {
+  position: absolute;
+  right: var(--space-4);
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid rgba(37, 39, 44, 0.24);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--carbon);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.theme-toggle:hover {
+  background-color: rgba(115, 12, 53, 0.1);
+  color: var(--borgona);
+}
+
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--borgona);
+  outline-offset: 2px;
+}
+
+.theme-toggle .icon {
+  display: none;
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+.theme-toggle:not([data-mode]) .icon-system,
+.theme-toggle[data-mode="system"] .icon-system,
+.theme-toggle[data-mode="light"] .icon-sun,
+.theme-toggle[data-mode="dark"] .icon-moon {
+  display: block;
+}
