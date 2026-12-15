@@ -3,7 +3,7 @@
   https://demos.mapagino.com/amigo-secreto/ver/#p=<token>&k=<PIN> (opens by itself; asks for the
   PIN only when the link has none) and the old #v=<token>: the secret-friend link of the
   "Amigo secreto" draw app (repo amigo-secreto, index.html).
-  Spanish only. On purpose this page has NO links, NO Google Tag Manager, NO Termly
+  Spanish only. On purpose this page has NO Google Tag Manager, NO Termly
   and NO third-party request: the names live in the address after "#".
   The CSP below blocks any script or request that is not from this site, except the
   wish-list API (it gets SHA-256 of the link token, never the token, the PIN or the names).
@@ -40,14 +40,16 @@
   <body>
     <header class="site-header">
       <div class="site-header-inner site-header-inner--center">
-        <img
-          src="logotipo.png"
-          data-xmas="logotipo-navidad.png"
-          alt="Mapagino"
-          class="site-logo"
-          width="2301"
-          height="705"
-        />
+        <a href="https://mapagino.com" rel="noopener noreferrer" aria-label="Mapagino, ir a mapagino.com">
+          <img
+            src="logotipo.png"
+            data-xmas="logotipo-navidad.png"
+            alt="Mapagino"
+            class="site-logo"
+            width="2301"
+            height="705"
+          />
+        </a>
       </div>
     </header>
 
@@ -109,5 +111,28 @@
         </form>
       </section>
     </main>
+
+    <footer class="footer">
+      <div class="footer-container">
+        <div class="footer-group">
+          <h2 class="footer-title">Mapagino</h2>
+          <ul>
+            <li><a href="https://mapagino.com" rel="noopener noreferrer">Inicio de mapagino.com</a></li>
+            <li><a href="https://mapagino.com/services" rel="noopener noreferrer">Servicios</a></li>
+          </ul>
+        </div>
+        <div class="footer-group">
+          <h2 class="footer-title">Más demos</h2>
+          <ul>
+            <li><a href="https://demos.mapagino.com/" rel="noopener noreferrer">demos.mapagino.com</a></li>
+          </ul>
+        </div>
+        <div class="footer-group">
+          <h2 class="footer-title">Privacidad</h2>
+          <p>Los nombres se abren en tu navegador. Las listas de deseos se guardan en un servidor, sin tu link ni tu PIN.</p>
+        </div>
+      </div>
+      <p class="copyright">&copy; 2025–2026 Mapagino.</p>
+    </footer>
   </body>
 </html>
