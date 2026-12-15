@@ -455,3 +455,22 @@ a.wa {
     flex-direction: column;
   }
 }
+
+/* Wish lists (API) */
+.cloud-card > * + * {
+  margin-top: var(--space-3);
+}
+
+.wish-status {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-3) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wish-status li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
