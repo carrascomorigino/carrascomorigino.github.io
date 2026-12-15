@@ -202,13 +202,26 @@ function setupFromHash(hash){
   return m?decodeSetup(m[1]):null;
 }
 
+// Mueve a la persona 'from' a la posición 'to' y arregla los números de las reglas.
+function movePerson(people,from,to){
+  var n=people.length;
+  if(from===to||from<0||to<0||from>=n||to>=n)return false;
+  var order=people.map(function(_,i){return i;});
+  order.splice(to,0,order.splice(from,1)[0]);
+  var at={};order.forEach(function(old,k){at[old]=k;});
+  var list=order.map(function(old){return people[old];});
+  list.forEach(function(q){q.no=q.no.map(function(j){return at[j];});});
+  people.splice.apply(people,[0,n].concat(list));
+  return true;
+}
+
 // Logo de Navidad: del 1 al 25 de diciembre (los dos incluidos), según la fecha de esta computadora.
 function isXmas(d){return d.getMonth()===11&&d.getDate()>=1&&d.getDate()<=25;}
 
 if(typeof module!=='undefined'){
   module.exports={draw:draw,canDraw:canDraw,diagnose:diagnose,maxMatch:maxMatch,allowedLists:allowedLists,
     splitPhone:splitPhone,joinPhone:joinPhone,phoneOk:phoneOk,encodeSetup:encodeSetup,decodeSetup:decodeSetup,
-    setupFromHash:setupFromHash,isXmas:isXmas,COUNTRIES:COUNTRIES};
+    setupFromHash:setupFromHash,movePerson:movePerson,isXmas:isXmas,COUNTRIES:COUNTRIES};
 }
 
 /* ===================== Part 2: screen ===================== */
@@ -318,8 +331,8 @@ function render(){
     state.people.forEach(function(p,i){
       var r=p.no.map(function(j){return state.people[j]?state.people[j].name:'';}).filter(Boolean).join(', ');
       var needPh=state.secret&&(!state.test||p.t);
-      var ph=needPh?(phoneOk(p.phone)?'<span class="rules">📱 '+esc(p.phone)+'</span>':'<span class="rules bad">Falta el teléfono</span>'):'';
-      h+='<div class="person'+(prob.stuck.indexOf(i)>-1?' stuck':'')+'"><div class="name">'+esc(p.name)+'<span class="rules">'+(r?'No puede regalar a: '+esc(r):'Sin restricciones')+'</span>'+ph+'</div>'
+      var ph=phoneOk(p.phone)?'<span class="rules">📱 '+esc(p.phone)+'</span>':(needPh?'<span class="rules bad">Falta el teléfono</span>':'');
+      h+='<div class="person'+(prob.stuck.indexOf(i)>-1?' stuck':'')+'" data-p="'+i+'"><button class="grip" data-g="'+i+'" aria-label="Mover a '+esc(p.name)+'. Arrastra, o usa las flechas arriba y abajo." title="Arrastra para ordenar">⠿</button><div class="name">'+esc(p.name)+'<span class="rules">'+(r?'No puede regalar a: '+esc(r):'Sin restricciones')+'</span>'+ph+'</div>'
         +(state.secret&&state.test?'<label class="test-mark"><input type="checkbox" data-t="'+i+'"'+(p.t?' checked':'')+'>Prueba</label>':'')
         +'<button class="button button-secondary small" data-r="'+i+'">Reglas</button><button class="x" data-d="'+i+'" aria-label="Quitar a '+esc(p.name)+'">✕</button></div>';
     });
@@ -354,6 +367,7 @@ function render(){
   }
   document.getElementById('add').onclick=add;
   nm.onkeydown=function(e){if(e.key==='Enter')add();};
+  wireDrag();
   [].forEach.call(app.querySelectorAll('[data-d]'),function(b){b.onclick=function(){removePerson(+b.dataset.d);};});
   [].forEach.call(app.querySelectorAll('[data-r]'),function(b){b.onclick=function(){openRules(+b.dataset.r);};});
   [].forEach.call(app.querySelectorAll('[data-unrule]'),function(b){b.onclick=function(){
@@ -376,6 +390,42 @@ function render(){
     if(!confirm('¿Volver a los participantes y reglas por defecto?'))return;
     state=defaults();msg='';showAll=false;save();render();
   };
+}
+// Ordenar la lista: arrastra el ⠿ (dedo o ratón) o usa las flechas con el ⠿ enfocado.
+function wireDrag(){
+  var rows=[].slice.call(app.querySelectorAll('.person[data-p]'));
+  function done(from,to,focus){
+    if(!movePerson(state.people,from,to))return;
+    save();render();
+    var g=app.querySelector('[data-g="'+(focus==null?to:focus)+'"]');if(g)g.focus();
+  }
+  [].forEach.call(app.querySelectorAll('[data-g]'),function(g){
+    var from=+g.dataset.g,target=from,rowEl=rows[from];
+    g.onkeydown=function(e){
+      if(e.key==='ArrowUp'){e.preventDefault();done(from,from-1);}
+      else if(e.key==='ArrowDown'){e.preventDefault();done(from,from+1);}
+    };
+    g.onpointerdown=function(e){
+      if(e.button!==undefined&&e.button!==0)return;
+      e.preventDefault();
+      try{g.setPointerCapture(e.pointerId);}catch(_){}
+      rowEl.classList.add('dragging');target=from;
+      function mark(){rows.forEach(function(r,k){r.classList.toggle('drop',k===target&&k!==from);});}
+      g.onpointermove=function(ev){
+        var y=ev.clientY,t=from;
+        rows.forEach(function(r,k){var b=r.getBoundingClientRect();if(y>=b.top&&y<=b.bottom)t=k;});
+        var first=rows[0].getBoundingClientRect(),last=rows[rows.length-1].getBoundingClientRect();
+        if(y<first.top)t=0;else if(y>last.bottom)t=rows.length-1;
+        if(t!==target){target=t;mark();}
+      };
+      function end(ev){
+        g.onpointermove=g.onpointerup=g.onpointercancel=null;
+        rowEl.classList.remove('dragging');rows.forEach(function(r){r.classList.remove('drop');});
+        if(ev.type==='pointerup')done(from,target);
+      }
+      g.onpointerup=end;g.onpointercancel=end;
+    };
+  });
 }
 function removePerson(i){
   if(!confirm('¿Quitar a '+state.people[i].name+'?'))return;

@@ -158,6 +158,29 @@
   cursor: pointer;
 }
 
+.grip {
+  flex: none;
+  min-width: 32px;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink-muted);
+  font: inherit;
+  font-size: 20px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.person.dragging {
+  opacity: 0.5;
+}
+
+.person.drop {
+  box-shadow: inset 0 3px 0 var(--primary);
+}
+
 .x:hover {
   background: var(--surface-tint);
 }
