@@ -6,10 +6,10 @@
 // (WhatsApp does get the link and the PIN: they are in the wa.me messages.)
 //
 // #p= format (must match encPin() in ../index.html):
-//   base64url([version 1][salt 16][iv 12][AES-GCM ciphertext + 16-byte tag])
+//   base64url([version 1 or 2][salt 16][iv 12][AES-GCM ciphertext + 16-byte tag])
 //   key = PBKDF2-SHA256(PIN, salt, PIN_ROUNDS[version]) -> AES-GCM 256,
-//   additionalData = [version]. The plaintext is padded with 0 bytes to a multiple of
-//   PIN_BLOCK, so the link length does not tell the name length.
+//   additionalData = [version]. Version 1: the plaintext is padded with 0 bytes to a multiple
+//   of PIN_BLOCK. Version 2 (what the app makes now): no padding, so the link is short.
 //   The app puts the PIN in the link ("&k=<PIN>"), so the page opens it by itself. Links
 //   with no "&k=" (older ones) ask for the PIN. Whoever has the whole link can read it;
 //   without the PIN part, an offline guess of all 31^6 PINs costs hours of a strong GPU.
@@ -25,7 +25,7 @@ const MAX_NAME = 60;
 // Control and bidi-override characters: a crafted link must not reorder or hide text.
 const UNSAFE_CHARS = /[\u0000-\u001f\u007f-\u009f‎‏‪-‮⁦-⁩]/g;
 // Iterations per #p= version. A new version can raise them without breaking old links.
-const PIN_ROUNDS = { 1: 600000 };
+const PIN_ROUNDS = { 1: 600000, 2: 600000 };
 const PIN_HEADER = 1 + 16 + 12;
 const PIN_TAG = 16;
 const PIN_BLOCK = 128;
@@ -123,7 +123,8 @@ function pinTokenOk(token) {
     return false;
   }
   const body = a.length - PIN_HEADER - PIN_TAG;
-  return Boolean(PIN_ROUNDS[a[0]]) && body > 0 && body % PIN_BLOCK === 0;
+  // Version 1 is padded to PIN_BLOCK bytes; version 2 (short links) has no padding.
+  return Boolean(PIN_ROUNDS[a[0]]) && body > 0 && (a[0] === 2 || body % PIN_BLOCK === 0);
 }
 
 // {ok: true, secret} or {ok: false, error: "link" | "pin"}.
