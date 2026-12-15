@@ -164,6 +164,48 @@ async function decryptSecret(token, pinText, subtle = globalThis.crypto && globa
   return secret ? { ok: true, secret } : { ok: false, error: "link" };
 }
 
+// ---------- Wish lists (API) ----------
+// API: private repo amigo-secreto-api. The API gets SHA-256 of the link token, never the token, the PIN
+// or the names. This page finds the friend's wishes by SHA-256(drawId + "\n" + normName(friend)).
+// Same address in ../app.js and in the CSP connect-src of ../index.html and index.html.
+const API_URL = "https://amigo-api.carrascomori-ginoluis.workers.dev";
+const MAX_WISH = 80;
+// Best effort only. Same rule as hasUrl() in worker.js of amigo-secreto-api.
+const URL_RE = /(https?:|:\/\/|www\.|[a-z0-9-]+\.(com|net|org|pe|io|co|me|ly|app|shop|store|info|biz|xyz|link|site|online|es|ar|mx|cl|us|uk|de)\b)/i;
+const API_UNSAFE = /[\u0000-\u001f\u007f-\u009f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g;
+
+function hasUrl(text) {
+  return URL_RE.test(String(text || ""));
+}
+
+// Same as normName() in worker.js of amigo-secreto-api.
+function normName(text) {
+  return String(text || "").replace(API_UNSAFE, "").normalize("NFC").trim().replace(/\s+/g, " ").toLowerCase();
+}
+
+function leftText(n) {
+  return n === 1 ? "Te queda 1 letra" : "Te quedan " + n + " letras";
+}
+
+async function sha256Hex(text, subtle = globalThis.crypto && globalThis.crypto.subtle) {
+  const buf = await subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function api(path, body) {
+  try {
+    const r = await fetch(API_URL + path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    const data = await r.json().catch(() => ({}));
+    return { ...data, status: r.status };
+  } catch (e) {
+    return { status: 0, error: "network" };
+  }
+}
+
 if (typeof document !== "undefined") {
   // Saved theme of the Mapagino site, before the first paint.
   try {
@@ -186,6 +228,19 @@ if (typeof document !== "undefined") {
     const pinButton = $("secret-pin-button");
     const error = $("secret-pin-error");
     window.addEventListener("hashchange", () => location.reload());
+    const friendCard = $("friend");
+    const friendTitle = $("friend-title");
+    const friendList = $("friend-list");
+    const friendEmpty = $("friend-empty");
+    const mine = $("mine");
+    const mineForm = $("mine-form");
+    const mineMsg = $("mine-msg");
+    const mineButton = $("mine-button");
+    const wishInputs = [0, 1, 2].map((i) => $("wish-" + i));
+    const wishLeft = [0, 1, 2].map((i) => $("wish-" + i + "-left"));
+    const NO_LINKS = "Sin links, por favor. Describe el regalo con palabras.";
+    // The friend's wishes show only while the friend's name shows.
+    let friendReady = false;
 
     function invalid(lineText, nameText) {
       line.textContent = lineText || "Este link no está completo.";
@@ -200,6 +255,7 @@ if (typeof document !== "undefined") {
     let next = null;
     function step(kind, lineParts, nameText, buttonText, onNext) {
       card.dataset.step = kind;
+      friendCard.hidden = !(friendReady && kind === "shown");
       line.textContent = "";
       lineParts.forEach((part) => {
         if (typeof part === "string") line.append(part);
@@ -236,6 +292,91 @@ if (typeof document !== "undefined") {
       }
       greet();
       if (focus) button.focus();
+      if (pinToken && !wishesOpened) {
+        wishesOpened = true;
+        openWishes(secret);
+      }
+    }
+
+    // Only #p= links of a saved draw have wish lists. Not saved (404): nothing shows.
+    let wishesOpened = false;
+    async function openWishes(secret) {
+      let tokenHash;
+      try {
+        tokenHash = await sha256Hex(pinToken);
+      } catch (e) {
+        return;
+      }
+      const r = await api("/wishes/read", { tokenHash });
+      if (r.status === 404) return;
+      friendTitle.textContent = "Deseos de " + secret.receiver;
+      if (r.status !== 200) {
+        friendEmpty.textContent = "No se pudo cargar la lista de deseos. Recarga la página en un rato.";
+      } else {
+        (Array.isArray(r.me) ? r.me : []).slice(0, 3).forEach((w, i) => {
+          wishInputs[i].value = String(w || "");
+        });
+        const key = await sha256Hex(String(r.drawId) + "\n" + normName(secret.receiver));
+        const list = r.all && Array.isArray(r.all[key]) ? r.all[key] : [];
+        friendList.textContent = "";
+        list.forEach((w) => {
+          const li = document.createElement("li");
+          li.textContent = String(w);
+          friendList.append(li);
+        });
+        friendList.hidden = !list.length;
+        friendEmpty.textContent = list.length
+          ? "Vuelve a abrir este link más adelante: tu amigo puede cambiar su lista."
+          : "Aquí verás los deseos de " + secret.receiver + " cuando ponga su lista. Vuelve a abrir este link más tarde. " +
+            "Si no aparece, pregunta a alguien que lo conozca, o regala algo que nazca de tu corazón. 💛";
+      }
+      friendReady = true;
+      friendCard.hidden = card.dataset.step !== "shown";
+      mine.hidden = false;
+      wishInputs.forEach((input, i) => {
+        const update = () => {
+          wishLeft[i].textContent = leftText(MAX_WISH - input.value.length);
+          if (hasUrl(input.value)) {
+            input.setAttribute("aria-invalid", "true");
+            mineMsg.textContent = NO_LINKS;
+          } else {
+            input.removeAttribute("aria-invalid");
+            if (mineMsg.textContent === NO_LINKS && !wishInputs.some((x) => hasUrl(x.value))) mineMsg.textContent = "";
+          }
+        };
+        input.addEventListener("input", update);
+        update();
+      });
+      let sending = false;
+      mineForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (sending) return;
+        const wishes = wishInputs.map((x) => x.value.trim());
+        const bad = wishInputs.find((x) => hasUrl(x.value));
+        if (bad) {
+          mineMsg.textContent = NO_LINKS;
+          bad.focus();
+          return;
+        }
+        if (!wishes.some(Boolean)) {
+          mineMsg.textContent = "Escribe al menos un deseo.";
+          wishInputs[0].focus();
+          return;
+        }
+        sending = true;
+        mineButton.setAttribute("aria-disabled", "true");
+        mineButton.textContent = "Enviando…";
+        mineMsg.textContent = "";
+        const res = await api("/wishes/save", { tokenHash, wishes });
+        sending = false;
+        mineButton.removeAttribute("aria-disabled");
+        mineButton.textContent = "Enviar mi lista";
+        if (res.ok) mineMsg.textContent = "✓ Lista enviada. Puedes cambiarla cuando quieras.";
+        else if (res.error === "url") mineMsg.textContent = NO_LINKS;
+        else if (res.error === "slow_down") mineMsg.textContent = "Demasiados envíos. Espera un rato.";
+        else if (res.error === "expired") mineMsg.textContent = "Las listas de esta temporada ya cerraron.";
+        else mineMsg.textContent = "No se pudo enviar. Revisa tu conexión e intenta otra vez.";
+      });
     }
 
     const pinToken = pinTokenFromHash(location.hash);
@@ -348,5 +489,9 @@ if (typeof module !== "undefined") {
     pinTokenOk,
     decryptSecret,
     parsePayload,
+    hasUrl,
+    normName,
+    leftText,
+    sha256Hex,
   };
 }
