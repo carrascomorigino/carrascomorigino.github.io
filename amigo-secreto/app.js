@@ -233,8 +233,8 @@ if(isXmas(new Date())){
 
 var KEY='amigo-secreto-v1';
 function defaults(){
-  // Sandra0 Pocho1 Guido2 Javicho3 Ritva4 Silvana5 Renato6 Gino7
-  var names=['Sandra','Pocho','Guido','Javicho','Ritva','Silvana','Renato','Gino'];
+  // Elena0 Luis1 Marta2 Carlos3 Sofia4 Pedro5 Lucia6 Diego7
+  var names=['Elena','Luis','Marta','Carlos','Sofia','Pedro','Lucia','Diego'];
   var people=names.map(function(n){return {name:n,no:[]};});
   [[0,6],[1,4],[2,7]].forEach(function(p){people[p[0]].no.push(p[1]);people[p[1]].no.push(p[0]);});
   return {people:people,result:null,seen:[],view:'setup',secret:true,test:true};
