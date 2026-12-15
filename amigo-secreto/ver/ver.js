@@ -229,6 +229,7 @@ if (typeof document !== "undefined") {
     const error = $("secret-pin-error");
     window.addEventListener("hashchange", () => location.reload());
     const friendCard = $("friend");
+    const friendHint = $("friend-hint");
     const friendTitle = $("friend-title");
     const friendList = $("friend-list");
     const friendEmpty = $("friend-empty");
@@ -256,6 +257,7 @@ if (typeof document !== "undefined") {
     function step(kind, lineParts, nameText, buttonText, onNext) {
       card.dataset.step = kind;
       friendCard.hidden = !(friendReady && kind === "shown");
+      friendHint.hidden = !(friendReady && kind === "done");
       line.textContent = "";
       lineParts.forEach((part) => {
         if (typeof part === "string") line.append(part);
@@ -332,6 +334,7 @@ if (typeof document !== "undefined") {
       }
       friendReady = true;
       friendCard.hidden = card.dataset.step !== "shown";
+      friendHint.hidden = card.dataset.step !== "done";
       mine.hidden = false;
       wishInputs.forEach((input, i) => {
         const update = () => {
