@@ -1,0 +1,414 @@
+/* Amigo secreto app. Shared parts (header, footer, card, chip, button, field) live in shell/.
+   Colors only from shell/tokens.css, so light and dark mode both work. */
+
+.app-page {
+  max-width: 600px;
+  padding-bottom: max(var(--space-12), env(safe-area-inset-bottom));
+}
+
+.intro {
+  margin-bottom: var(--space-6);
+}
+
+#app > .card,
+#app > .note,
+#app > .msg {
+  margin-bottom: var(--space-4);
+}
+
+.row {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.row.wrap {
+  flex-wrap: wrap;
+}
+
+.row > .field {
+  flex: 1;
+}
+
+.tools {
+  margin-top: var(--space-4);
+}
+
+.tools > .button {
+  flex: 1 1 auto;
+}
+
+.hint {
+  display: block;
+  margin-top: var(--space-2);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-muted);
+}
+
+.msg {
+  margin: var(--space-3) 0 0;
+  padding: var(--space-2) var(--space-3);
+  border-left: 4px solid var(--primary);
+  border-radius: 4px;
+  background: var(--surface-tint);
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.msg:empty {
+  display: none;
+}
+
+.button.small {
+  min-height: 40px;
+  min-width: 0;
+  padding: var(--space-2) var(--space-3);
+  font-size: 14px;
+}
+
+.button.big,
+.button.full {
+  width: 100%;
+}
+
+.button.big {
+  min-height: 56px;
+  font-size: 19px;
+  margin-top: var(--space-2);
+}
+
+/* People list */
+.person {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--border-soft);
+}
+
+.person:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.person:last-child {
+  padding-bottom: 0;
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.rules {
+  display: block;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 400;
+  color: var(--ink-muted);
+}
+
+.rules.bad {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.rules.bad::before {
+  content: "⚠ ";
+}
+
+/* A person in the group that blocks the draw */
+.person.stuck {
+  margin: 0 calc(-1 * var(--space-3));
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--surface-tint);
+  box-shadow: inset 4px 0 0 var(--primary);
+}
+
+.test-mark {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: 14px;
+}
+
+.test-mark input,
+.check input {
+  width: 22px;
+  height: 22px;
+  margin: 2px 0 0;
+  flex: none;
+  accent-color: var(--primary);
+}
+
+.x {
+  min-width: 40px;
+  min-height: 40px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ink-muted);
+  font: inherit;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.x:hover {
+  background: var(--surface-tint);
+}
+
+.check {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  margin-top: var(--space-4);
+}
+
+.check:first-child {
+  margin-top: 0;
+}
+
+.adv {
+  margin-top: var(--space-4);
+}
+
+.adv summary {
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--ink-muted);
+}
+
+.adv .field {
+  margin-top: var(--space-1);
+}
+
+/* Why the draw cannot work */
+.problem {
+  border-left: 4px solid var(--primary);
+  font-size: 15px;
+  line-height: 22px;
+}
+
+.problem p {
+  margin: var(--space-2) 0 0;
+}
+
+.problem .problem-title {
+  margin: 0;
+  font-weight: 700;
+}
+
+.problem-rules {
+  list-style: none;
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.problem-rules li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+}
+
+.test-note {
+  background: var(--amarillo);
+  color: var(--carbon);
+}
+
+/* Phone with country code */
+.phone-row {
+  display: flex;
+  gap: var(--space-2);
+  margin: var(--space-1) 0 var(--space-3);
+}
+
+.phone-row .cc {
+  flex: 0 1 46%;
+  min-width: 0;
+}
+
+.phone-row .field:not(.cc) {
+  flex: 1 1 auto;
+}
+
+/* Bottom sheet */
+.sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: flex-end;
+  background: rgba(37, 39, 44, 0.55);
+}
+
+.sheet .in {
+  width: 100%;
+  max-width: 600px;
+  max-height: 88vh;
+  margin: 0 auto;
+  overflow: auto;
+  padding: var(--space-5) var(--space-4) max(var(--space-5), env(safe-area-inset-bottom));
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  background: var(--surface-raised);
+  color: var(--ink);
+}
+
+.sheet-title {
+  margin: 0 0 var(--space-2);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 var(--space-4);
+}
+
+.sheet .field[readonly] {
+  margin-top: var(--space-3);
+  font-size: 14px;
+}
+
+/* After the draw */
+.list {
+  display: grid;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.send-card > * + * {
+  margin-top: var(--space-3);
+}
+
+.seen {
+  display: block;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.seen:empty {
+  display: none;
+}
+
+.seen::first-letter {
+  color: var(--primary);
+}
+
+.sends {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* WhatsApp green with white text: 4.9:1, fine in both themes */
+a.wa {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: #1a7f43;
+  color: #ffffff;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.pick {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  min-height: 56px;
+  padding: var(--space-4);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+  color: var(--ink);
+  font: inherit;
+  font-size: 19px;
+  font-weight: 700;
+  text-align: start;
+  cursor: pointer;
+}
+
+.pick .seen {
+  display: inline;
+}
+
+/* Reveal one name: full screen */
+.reveal {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-6);
+  text-align: center;
+  background: var(--borgona);
+  color: var(--crema);
+}
+
+.reveal.hid {
+  background: var(--carbon);
+}
+
+.reveal .l {
+  font-size: 18px;
+  opacity: 0.9;
+}
+
+.reveal .n {
+  margin: var(--space-4) 0 var(--space-8);
+  font-family: var(--font-display);
+  font-size: 48px;
+  line-height: 1.1;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.reveal button {
+  min-height: 56px;
+  padding: var(--space-4) var(--space-8);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--crema);
+  color: var(--carbon);
+  font: inherit;
+  font-size: 20px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.reveal :focus-visible {
+  outline-color: var(--amarillo);
+}
+
+@media (max-width: 420px) {
+  .person {
+    flex-wrap: wrap;
+  }
+  .person .name {
+    flex-basis: 100%;
+  }
+  .person .button.small {
+    margin-left: auto;
+  }
+  .phone-row {
+    flex-direction: column;
+  }
+}

@@ -326,6 +326,18 @@ if (typeof document !== "undefined") {
   });
 }
 
+// Christmas logo from 1 to 25 December (both included), by this device's date. Same rule as isXmas() in ../app.js.
+if (typeof document !== "undefined") {
+  const now = new Date();
+  if (now.getMonth() === 11 && now.getDate() <= 25) {
+    document.addEventListener("DOMContentLoaded", () => {
+      document.querySelectorAll("img[data-xmas]").forEach((img) => {
+        img.src = img.dataset.xmas;
+      });
+    });
+  }
+}
+
 if (typeof module !== "undefined") {
   module.exports = {
     decodeSecret,
