@@ -285,16 +285,31 @@ if (typeof document !== "undefined") {
       form.hidden = true;
       button.hidden = false;
       note.hidden = false;
+      // Saved on this device, per link: "shown" or "done" (the person tapped "Ocultar").
+      const viewKey = "amigo.view." + (pinToken || location.hash);
+      function save(value) {
+        try {
+          localStorage.setItem(viewKey, value);
+        } catch (e) {}
+      }
       function greet() {
         step("hidden", ["Hola, ", { b: secret.giver }], "Tu amistad secreta te espera", "Ver mi amistad secreta", reveal);
       }
       function reveal() {
+        save("shown");
         step("shown", [{ b: secret.giver }, ", le regalas a:"], secret.receiver, "Ocultar", done);
       }
       function done() {
+        save("done");
         step("done", ["Listo"], "Ya puedes cerrar esta página", "Ver otra vez", reveal);
       }
-      greet();
+      let saved = null;
+      try {
+        saved = localStorage.getItem(viewKey);
+      } catch (e) {}
+      if (saved === "shown") reveal();
+      else if (saved === "done") done();
+      else greet();
       if (focus) button.focus();
       if (pinToken && !wishesOpened) {
         wishesOpened = true;
