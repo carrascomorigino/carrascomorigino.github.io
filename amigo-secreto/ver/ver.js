@@ -167,7 +167,7 @@ async function decryptSecret(token, pinText, subtle = globalThis.crypto && globa
 // ---------- Wish lists (API) ----------
 // API: private repo amigo-secreto-api. The API gets SHA-256 of the link token, never the token, the PIN
 // or the names. This page finds the friend's wishes by SHA-256(drawId + "\n" + normName(friend)).
-// Same address in ../app.js and in the CSP connect-src of ../index.html and index.html.
+// Same address in ../src/config.js and in the CSP connect-src of ../index.html and index.html.
 const API_URL = "https://amigo-api.carrascomori-ginoluis.workers.dev";
 const MAX_WISH = 80;
 // Best effort only. Same rule as hasUrl() in worker.js of amigo-secreto-api.
@@ -330,7 +330,9 @@ if (typeof document !== "undefined") {
       if (r.status === 404) return;
       friendTitle.textContent = "Deseos de " + secret.receiver;
       if (r.status !== 200) {
-        friendEmpty.textContent = "No se pudo cargar la lista de deseos. Recarga la página en un rato.";
+        friendEmpty.textContent = r.error === "app_limit"
+          ? "La app llegó a su límite de uso. Vuelve más tarde para ver la lista de deseos y enviar la tuya."
+          : "No se pudo cargar la lista de deseos. Recarga la página en un rato para verla y enviar la tuya.";
       } else {
         (Array.isArray(r.me) ? r.me : []).slice(0, 3).forEach((w, i) => {
           wishInputs[i].value = String(w || "");
@@ -367,6 +369,8 @@ if (typeof document !== "undefined") {
       }
       friendCard.hidden = card.dataset.step !== "shown";
       friendHint.hidden = hasList === null || card.dataset.step !== "done";
+      // Not loaded: no form. Its empty boxes would replace the list that the person already sent.
+      if (r.status !== 200) return;
       mine.hidden = false;
       wishInputs.forEach((input, i) => {
         const update = () => {
@@ -409,6 +413,7 @@ if (typeof document !== "undefined") {
         if (res.ok) mineMsg.textContent = "✓ Lista enviada. Puedes cambiarla cuando quieras.";
         else if (res.error === "url") mineMsg.textContent = NO_LINKS;
         else if (res.error === "slow_down") mineMsg.textContent = "Demasiados envíos. Espera un rato.";
+        else if (res.error === "app_limit") mineMsg.textContent = "La app llegó a su límite de uso. Intenta más tarde.";
         else if (res.error === "expired") mineMsg.textContent = "Las listas de esta temporada ya cerraron.";
         else mineMsg.textContent = "No se pudo enviar. Revisa tu conexión e intenta otra vez.";
       });
@@ -502,7 +507,7 @@ if (typeof document !== "undefined") {
   });
 }
 
-// Christmas logo from 1 to 25 December (both included), by this device's date. Same rule as isXmas() in ../app.js.
+// Christmas logo from 1 to 25 December (both included), by this device's date. Same rule as isXmas() in ../src/core/xmas.js.
 if (typeof document !== "undefined") {
   const now = new Date();
   if (now.getMonth() === 11 && now.getDate() <= 25) {
