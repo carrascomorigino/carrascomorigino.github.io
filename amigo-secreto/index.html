@@ -1,6 +1,6 @@
 <!doctype html>
 <!--
-  Amigo secreto: the draw app. Logic and screen: app.js. Look: app.css on top of shell/
+  Amigo secreto: the draw app. Logic and screen: src/ (start: src/main.js). Look: app.css on top of shell/
   (Mapagino demo shell v1, a copy of shell/ in the repo carrascomorigino.github.io).
   The CSP allows only files from this site. The share link (#s=) and the names stay after "#",
   so the server never gets them.
@@ -15,9 +15,14 @@
     />
     <meta name="referrer" content="no-referrer" />
     <meta name="robots" content="noindex, nofollow" />
-    <!-- Copia de github.com/carrascomorigino/amigo-secreto (index.html, app.js, app.css, shell/ y ver/). Cambia allí y copia aquí. -->
+    <!-- Copia de github.com/carrascomorigino/amigo-secreto (index.html, src/, app.css, shell/ y ver/). Cambia allí y copia aquí. -->
     <meta name="theme-color" content="#f8f7db" />
     <title>Amistad secreta · Mapagino</title>
+    <meta
+      name="description"
+      content="Sorteo de amistad secreta para el celular. Escribe los nombres, marca quién no puede regalar a quién y envía a cada persona su link por WhatsApp. Sin cuentas. Si quieres, guarda el sorteo en un servidor para que cada persona ponga su lista de deseos."
+    />
+    <meta name="claude:search" content="Sorteo de amistad secreta (amigo secreto) para el celular. Una sola persona escribe los nombres, marca quién no puede regalar a quién y sortea. Cada persona recibe su link por WhatsApp. Sin cuentas. Opcional: el sorteo se guarda en un servidor para que cada persona ponga hasta 3 deseos. Parecido a Secret Santa o Drawnames." />
     <meta property="og:title" content="Amistad secreta · Mapagino" />
     <meta property="og:description" content="Sorteo de amistad secreta para el celular. Sin cuentas. Con listas de deseos opcionales." />
     <meta property="og:site_name" content="Mapagino" />
@@ -29,11 +34,6 @@
     <meta property="og:image:alt" content="Mapuquina con gorro de Santa" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="https://demos.mapagino.com/amigo-secreto/ver/og.png" />
-    <meta
-      name="description"
-      content="Sorteo de amistad secreta para el celular. Escribe los nombres, marca quién no puede regalar a quién y envía a cada persona su link por WhatsApp. Sin cuentas. Si quieres, guarda el sorteo en un servidor para que cada persona ponga su lista de deseos."
-    />
-    <meta name="claude:search" content="Sorteo de amistad secreta (amigo secreto) para el celular. Una sola persona escribe los nombres, marca quién no puede regalar a quién y sortea. Cada persona recibe su link por WhatsApp. Sin cuentas. Opcional: el sorteo se guarda en un servidor para que cada persona ponga hasta 3 deseos. Parecido a Secret Santa o Drawnames." />
     <link rel="icon" type="image/png" href="ver/icon.png" />
     <script src="shell/theme-init.js"></script>
     <link rel="stylesheet" href="shell/shell.css" />
@@ -114,6 +114,6 @@
     </footer>
 
     <script src="shell/theme.js" defer></script>
-    <script src="app.js"></script>
+    <script type="module" src="src/main.js"></script>
   </body>
 </html>
